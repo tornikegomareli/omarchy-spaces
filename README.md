@@ -187,8 +187,9 @@ With **Custom** selected under Appearance → Workspace label, the icon fields l
 
 Under Appearance, **Pill height** and **Pill padding** size the pills by hand. Both are 0 by default, which keeps the automatic pill height (bar height minus the usual inset) and the padding that comes from the density. Set Pill height to 8 px or more for a thinner pill with bar background above and below it; it is capped to the bar height. Set Pill padding to 1–24 for the space inside each pill, the same on the left and on the right. Radius, icon size and centring follow the height. **Pill shape → Oval** gives the pills round ends whatever your window rounding, with a little more padding so icons clear the ends. **Focused app → Dot** drops the tiles behind app icons and marks the focused app with a small dot under it, like a dock.
 
-On Omarchy 4.5, enabling **Only this monitor's workspaces** reads Omarchy's
-`monitor-workspaces` state file to display monitor-local numbers. Workspaces
+On Omarchy 4.5 and later, enabling **Only this monitor's workspaces** reads
+Omarchy's monitor state file (`~/.local/state/omarchy/monitors/workspaces` on
+4.6, `monitor-workspaces` on 4.5) to display monitor-local numbers. Workspaces
 11–15 appear as 1–5 on the second monitor, and **Always show workspaces**
 keeps that monitor's own empty slots visible. Clicking a local slot uses
 Omarchy's monitor-aware workspace action. Workspaces visiting from another

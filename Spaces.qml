@@ -101,17 +101,32 @@ Panel {
   // Omarchy 4.5 assigns each monitor a block of ten global workspace IDs.
   // Only opt in when its state file identifies this monitor; older setups
   // and the all-monitor view keep their existing global numbering.
-  property var workspaceBlocks: ({})
+  // Omarchy 4.6 moved the file from monitor-workspaces to monitors/workspaces
+  // (same format); read the new one and fall back to the 4.5 path.
+  readonly property string omarchyStateDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/omarchy"
+  property var blocksText: null
+  property var legacyBlocksText: null
+  readonly property var workspaceBlocks: Model.parseWorkspaceBlocks(
+    Model.workspaceBlocksText(root.blocksText, root.legacyBlocksText))
   readonly property int workspaceBlock: Model.monitorWorkspaceBlock(
     root.workspaceBlocks, root.monitor ? root.monitor.name : "", cfg.perMonitor)
 
   FileView {
-    path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/omarchy/monitor-workspaces"
+    path: root.omarchyStateDir + "/monitors/workspaces"
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
-    onLoadFailed: root.workspaceBlocks = Model.parseWorkspaceBlocks("")
-    onLoaded: root.workspaceBlocks = Model.parseWorkspaceBlocks(text())
+    onLoadFailed: root.blocksText = null
+    onLoaded: root.blocksText = text()
+  }
+
+  FileView {
+    path: root.omarchyStateDir + "/monitor-workspaces"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoadFailed: root.legacyBlocksText = null
+    onLoaded: root.legacyBlocksText = text()
   }
 
   // Workspace focused before the current one, for "click active = go back".

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Only this monitor's workspaces works on Omarchy 4.6, which moved the monitor
+  state file to `~/.local/state/omarchy/monitors/workspaces`. Spaces reads it
+  and falls back to the 4.5 `monitor-workspaces` file. Before, the 4.6 bar
+  fell back to global numbering: workspaces 1–5 showed on every monitor
+
 ## 1.8.0
 
 - Hovering an app icon highlights all its windows in the preview and brings
