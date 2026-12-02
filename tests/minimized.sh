@@ -16,7 +16,7 @@ cleanup() {
 trap cleanup EXIT
 ln -s "$shell_dir/Commons" "$preview/Commons"
 ln -s "$shell_dir/Ui" "$preview/Ui"
-for name in Spaces.qml SpacesSettings.qml Model.js assets; do
+for name in Spaces.qml SpacesSettings.qml Model.js assets scripts; do
   ln -s "$repo/$name" "$preview/$name"
 done
 cp "$repo/tests/minimized.test.qml" "$preview/shell.qml"

@@ -313,6 +313,8 @@ node tests/model.test.js
 node tests/opencode-plugin.test.js
 node tests/omp-extension.test.js
 node tests/cursor-reporter.test.js
+# Icon lookup and theme changes in an isolated Wayland fixture
+bash tests/icons.sh
 bash tests/settings.sh
 # Optional: opens a temporary Wayland window to test the settings gear and full-bar workspace targets
 bash tests/gear.sh
