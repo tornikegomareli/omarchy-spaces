@@ -770,6 +770,14 @@ test("window titles and workspace labels render as plain text", () => {
 
 // The disk index ranks any SVG in any theme first, so asking it before the
 // icon theme showed hicolor's Nautilus under Yaru (#44).
+test("window snapshots leave out menus and other clients without a toplevel handle", () => {
+  const qml = fs.readFileSync(path.join(__dirname, "..", "Spaces.qml"), "utf8")
+  const body = qml.slice(qml.indexOf("function updateWindowSnapshots("), qml.indexOf("function workspaceArea("))
+  const skip = body.indexOf("if (!tl.wayland) continue")
+  assert.ok(skip > 0)
+  assert.ok(skip < body.indexOf("windows.push("))
+})
+
 test("app icons ask the icon theme before the disk index", () => {
   const qml = fs.readFileSync(path.join(__dirname, "..", "Spaces.qml"), "utf8")
   const body = qml.slice(qml.indexOf("function iconUrl("), qml.indexOf("function appInfo("))
