@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Mirror the Omarchy launcher's XDG app/device index. Emit one path per icon.
+dirs=("$HOME/.icons" "${XDG_DATA_HOME:-$HOME/.local/share}/icons")
+IFS=: read -ra data_dirs <<< "${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+for dir in "${data_dirs[@]}"; do
+  [[ -n $dir ]] && dirs+=("$dir/icons")
+done
+
+{
+  for dir in "${dirs[@]}"; do
+    if [[ -d $dir ]]; then
+      find "$dir" \( \( -path '*/apps/*' -o -path '*/devices/*' \) \( -name '*.svg' -o -name '*.png' \) \
+        -o -path '*/mimetypes/application-x-executable.png' \) 2>/dev/null
+    fi
+    echo
+  done
+  find /usr/share/pixmaps -maxdepth 1 \( -name '*.svg' -o -name '*.png' \) 2>/dev/null
+} | awk '
+  !length { directory++; next }
+  {
+    name = $0
+    sub(/^.*\//, "", name)
+    sub(/\.[^.]+$/, "", name)
+    png = ($0 ~ /\.png$/)
+    tier = ($0 ~ /\/(Adwaita|AdwaitaLegacy|hicolor)\//) ? 0 : ($0 ~ /\/HighContrast\//) ? 2 : 1
+    size = png && match($0, /\/[0-9]+x[0-9]+[@\/]/) ? substr($0, RSTART + 1) + 0 : 0
+
+    # Directories arrive in XDG priority order. SVG beats PNG across directories.
+    if (!(name in best) || png < raster[name] ||
+        (png == raster[name] && directory == base[name] &&
+         (tier < theme[name] || (tier == theme[name] && size > pixels[name])))) {
+      best[name] = $0
+      raster[name] = png
+      base[name] = directory
+      theme[name] = tier
+      pixels[name] = size
+    }
+  }
+  END { for (name in best) print best[name] }
+'

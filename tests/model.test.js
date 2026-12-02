@@ -373,9 +373,7 @@ test("webAppEntryIndex tells apart web apps sharing a host", () => {
   assert.strictEqual(M.webAppEntryIndex("chrome-x.com__home-Default", ['omarchy-launch-webapp "https://x.community/"']), -1)
 })
 
-test("iconPathScore prefers svg then larger png", () => {
-  assert.ok(M.iconPathScore("/a/scalable/apps/x.svg") > M.iconPathScore("/a/128x128/apps/x.png"))
-  assert.ok(M.iconPathScore("/a/128x128/apps/x.png") > M.iconPathScore("/a/16x16/apps/x.png"))
+test("iconNameFromPath strips the directory and extension", () => {
   assert.strictEqual(M.iconNameFromPath("/a/b/zen-browser.png"), "zen-browser")
 })
 
@@ -768,8 +766,6 @@ test("window titles and workspace labels render as plain text", () => {
   for (const b of titled) assert.match(b, /textFormat:\s*Text\.PlainText/, b.split("\n").find((l) => /text:/.test(l)).trim())
 })
 
-// The disk index ranks any SVG in any theme first, so asking it before the
-// icon theme showed hicolor's Nautilus under Yaru (#44).
 test("window snapshots leave out menus and other clients without a toplevel handle", () => {
   const qml = fs.readFileSync(path.join(__dirname, "..", "Spaces.qml"), "utf8")
   const body = qml.slice(qml.indexOf("function updateWindowSnapshots("), qml.indexOf("function workspaceArea("))
@@ -778,11 +774,20 @@ test("window snapshots leave out menus and other clients without a toplevel hand
   assert.ok(skip < body.indexOf("windows.push("))
 })
 
-test("app icons ask the icon theme before the disk index", () => {
+test("icon sets prefer the launcher index and redraw user icons on a palette change", () => {
   const qml = fs.readFileSync(path.join(__dirname, "..", "Spaces.qml"), "utf8")
-  const body = qml.slice(qml.indexOf("function iconUrl("), qml.indexOf("function appInfo("))
-  assert.ok(body.indexOf("Quickshell.iconPath") > 0)
-  assert.ok(body.indexOf("Quickshell.iconPath") < body.indexOf("iconIndex"))
+  const body = qml.match(/  function iconUrl\(name\) \{([\s\S]*?)\n  \}/)[1]
+  const resolve = new Function("root", "Util", "Quickshell", "name", body)
+  const file = "/home/test/.local/share/icons/hicolor/scalable/apps/calibre-gui.svg"
+  const root = { iconIndex: { "calibre-gui": file }, userIconsPath: "/home/test/.local/share/icons/", iconDrawRevision: "10" }
+  const url = name => resolve(root, { fileUrl: p => "file://" + p }, { iconPath: n => "image://icon/" + n }, name)
+  assert.strictEqual(url("calibre-gui"), "file://" + file + "?theme=10")
+  root.iconDrawRevision = "11"
+  assert.strictEqual(url("calibre-gui"), "file://" + file + "?theme=11")
+  assert.strictEqual(url("missing"), "image://icon/missing")
+  assert.strictEqual(url("/tmp/icon.svg"), "file:///tmp/icon.svg")
+  root.iconDrawRevision = ""
+  assert.strictEqual(url("calibre-gui"), "image://icon/calibre-gui")
 })
 
 test("agentAppId recognises agents in omarchy-agent windows", () => {

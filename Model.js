@@ -763,15 +763,6 @@ function webAppEntryIndex(appId, execs) {
   return count === 1 ? only : -1
 }
 
-// Icon candidates scanned from disk: prefer scalable, then the largest raster.
-function iconPathScore(path) {
-  var p = String(path || "")
-  if (/\.svg$/i.test(p)) return 100000
-  var m = /\/(\d+)x\d+\//.exec(p)
-  if (m) return Number(m[1])
-  return /\/pixmaps\//.test(p) ? 48 : 1
-}
-
 function iconNameFromPath(path) {
   var value = String(path || "")
   var slash = value.lastIndexOf("/")
@@ -1039,7 +1030,7 @@ if (typeof module !== "undefined") {
     windowPlacements: windowPlacements, placementsEqual: placementsEqual,
     sortWindows: sortWindows, iconItems: iconItems, truncate: truncate,
     focusedLabel: focusedLabel, webAppHost: webAppHost, webAppKey: webAppKey, chromiumAppKey: chromiumAppKey,
-    execUrl: execUrl, webAppEntryIndex: webAppEntryIndex, appIdCandidates: appIdCandidates, iconPathScore: iconPathScore,
+    execUrl: execUrl, webAppEntryIndex: webAppEntryIndex, appIdCandidates: appIdCandidates,
     rememberWindowFocus: rememberWindowFocus, iconClickTarget: iconClickTarget, focusWindowLua: focusWindowLua,
     iconNameFromPath: iconNameFromPath, stepWorkspace: stepWorkspace, mergedEntry: mergedEntry,
     fallbackLetter: fallbackLetter

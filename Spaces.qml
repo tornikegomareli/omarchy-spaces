@@ -720,6 +720,27 @@ Panel {
   property var iconCache: ({})
   property int iconRevision: 0
 
+  readonly property string userIconsPath: (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/icons/"
+  property string iconDrawRevision: ""
+  property string iconLinksRevision: ""
+
+  FileView {
+    path: Quickshell.env("HOME") + "/.local/state/omarchy/current/icons.revision"
+    watchChanges: true
+    preload: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: {
+      var parts = text().trim().split(/\s+/)
+      var links = parts[1] || ""
+      var rescan = root.iconDrawRevision && (!links || links !== root.iconLinksRevision)
+      root.iconDrawRevision = parts[0]
+      root.iconLinksRevision = links
+      root.invalidateIcons()
+      if (rescan) root.rescanIcons()
+    }
+  }
+
   function findDesktopEntry(appId) {
     if (!appId) return null
     var candidates = Model.appIdCandidates(appId)
@@ -745,13 +766,13 @@ Panel {
     if (value === "") return ""
     if (value.indexOf("file://") === 0 || value.indexOf("image://") === 0) return value
     if (value.charAt(0) === "/") return Util.fileUrl(value)
-    // The icon theme first, like the rest of the desktop. The disk index
-    // ranks any SVG in any theme above the theme's own PNG, so it is only
-    // the fallback for icons the theme can't find.
-    var themed = Quickshell.iconPath(value, true)
-    if (themed) return themed
-    var indexed = root.iconIndex[value]
-    return indexed ? Util.fileUrl(indexed) : ""
+    var indexed = Object.prototype.hasOwnProperty.call(root.iconIndex, value) ? root.iconIndex[value] : ""
+    if (indexed && root.iconDrawRevision) {
+      var url = Util.fileUrl(indexed)
+      return indexed.indexOf(root.userIconsPath) === 0 ? url + "?theme=" + root.iconDrawRevision : url
+    }
+    // On older desktops without Omarchy icon sets, respect the active Qt theme.
+    return Quickshell.iconPath(value, true) || (indexed ? Util.fileUrl(indexed) : "")
   }
 
   // Returns { source, name } for a window; cached until icons rescan. The
@@ -761,7 +782,12 @@ Panel {
   function appInfo(appId, title) {
     root.iconRevision
     var agent = Model.agentFor(appId)
-    if (agent) return { source: Qt.resolvedUrl("assets/" + agent.icon + (agent.light && root.lightBar ? "-light" : "") + ".svg"), name: agent.name }
+    if (agent) {
+      var agentId = "omarchy-agent-" + agent.icon
+      var launcher = DesktopEntries.byId(agentId)
+      var agentSource = iconUrl(launcher && launcher.icon ? launcher.icon : agentId)
+      return { source: agentSource || Qt.resolvedUrl("assets/" + agent.icon + (agent.light && root.lightBar ? "-light" : "") + ".svg"), name: agent.name }
+    }
     var key = Model.appKey(appId)
     var label = String(title || "")
     // A plain Chromium window shows its active tab's favicon when chromiumFavicons is enabled.
@@ -784,6 +810,7 @@ Panel {
     if (source === "" && key !== appId) source = iconUrl(key)
     // "nameless": no desktop entry names this app, so `name` is the raw class
     // (e.g. Omarchy's "TUI.tile" shared by every terminal app).
+    if (!source && entry) source = iconUrl("application-x-executable")
     var nameless = !(entry && entry.name)
     var info = { source: source, name: nameless ? String(appId || "") : String(entry.name), nameless: nameless }
     root.iconCache[cacheKey] = info
@@ -799,9 +826,7 @@ Panel {
     var path = String(line || "").trim()
     if (path === "") return
     var name = Model.iconNameFromPath(path)
-    var existing = root.pendingIconIndex[name]
-    if (!existing || Model.iconPathScore(path) > Model.iconPathScore(existing))
-      root.pendingIconIndex[name] = path
+    root.pendingIconIndex[name] = path
   }
 
   // Chromium window title -> favicon PNG of the tab, via scripts/chromium-favicon (it reads Chromium's
@@ -861,16 +886,9 @@ Panel {
 
   Process {
     id: iconScan
-    // Non-login shell on purpose: a login shell can touch ~/.local/share and
-    // retrigger desktop-entry watchers.
-    command: ["bash", "-c", [
-      'dirs="$HOME/.icons $HOME/.local/share/icons";',
-      'IFS=":"; for d in ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do dirs="$dirs $d/icons"; done; unset IFS;',
-      'for base in $dirs; do [[ -d $base ]] && find "$base" -path "*/apps/*" \\( -name "*.svg" -o -name "*.png" \\) 2>/dev/null; done;',
-      'find /usr/share/pixmaps -maxdepth 1 \\( -name "*.svg" -o -name "*.png" \\) 2>/dev/null'
-    ].join(" ")]
+    command: [Qt.resolvedUrl("scripts/index-icons").toString().replace("file://", "")]
     stdout: SplitParser { onRead: function(line) { root.indexIconLine(line) } }
-    onStarted: root.pendingIconIndex = ({})
+    onStarted: root.pendingIconIndex = Object.create(null)
     onExited: {
       root.iconIndex = root.pendingIconIndex
       root.invalidateIcons()
