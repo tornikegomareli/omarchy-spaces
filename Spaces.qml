@@ -444,6 +444,9 @@ Panel {
     var windows = []
     for (var i = 0; i < toplevels.length; i++) {
       var tl = toplevels[i]
+      // Hyprland's client list also has unmanaged X11 menus and popups. Only
+      // app windows get a toplevel handle, so only they become icons.
+      if (!tl.wayland) continue
       var ipc = tl.lastIpcObject || {}
       var ws = tl.workspace
       windows.push({
