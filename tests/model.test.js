@@ -917,4 +917,10 @@ test("workspaceBlocksText prefers Omarchy 4.6's monitors/workspaces over the 4.5
   assert.strictEqual(M.monitorWorkspaceBlock(M.parseWorkspaceBlocks(M.workspaceBlocksText(current, legacy)), "DP-2", true), 1)
 })
 
+test("pillColors defaults to neutral and accepts theme", () => {
+  assert.strictEqual(M.resolveSettings({}).pillColors, "neutral")
+  assert.strictEqual(M.resolveSettings({ pillColors: "theme" }).pillColors, "theme")
+  assert.strictEqual(M.resolveSettings({ pillColors: "rainbow" }).pillColors, "neutral")
+})
+
 if (failed) { console.log(failed + " failed"); process.exit(1) }
