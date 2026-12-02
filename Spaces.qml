@@ -82,6 +82,7 @@ Panel {
 
   readonly property var monitor: {
     var w = root.QsWindow.window
+    Hyprland.monitors.values  // re-evaluate when monitors (re)appear; monitorFor() alone can stay null from startup
     return w && w.screen ? Hyprland.monitorFor(w.screen) : null
   }
 
