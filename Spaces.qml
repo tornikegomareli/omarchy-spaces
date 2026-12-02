@@ -744,21 +744,28 @@ Panel {
   function findDesktopEntry(appId) {
     if (!appId) return null
     var candidates = Model.appIdCandidates(appId)
+    var hiddenEntry = null
     for (var c = 0; c < candidates.length; c++) {
       var byId = DesktopEntries.byId(candidates[c])
-      if (byId) return byId
+      if (byId && !byId.noDisplay) return byId
+      if (byId && !hiddenEntry) hiddenEntry = byId
     }
+    // Some apps install a hidden entry named after their window class and a
+    // separate visible launcher with the same StartupWMClass (e.g. T3 Code).
+    var apps = DesktopEntries.applications.values
+    var windowClass = Model.appKey(appId)
+    for (var app of apps)
+      if (!app.noDisplay && Model.appKey(app.startupClass) === windowClass) return app
     var entry = DesktopEntries.heuristicLookup(appId)
-    if (entry) return entry
+    if (entry && !entry.noDisplay) return entry
 
     // Web apps: match the window's host and path, not the host alone, so
     // apps sharing a host keep their own entries.
-    if (Model.webAppKey(appId) === "") return null
-    var apps = DesktopEntries.applications.values
+    if (Model.webAppKey(appId) === "") return hiddenEntry || entry
     var execs = []
     for (var i = 0; i < apps.length; i++) execs.push(String(apps[i].execString || ""))
     var index = Model.webAppEntryIndex(appId, execs)
-    return index >= 0 ? apps[index] : null
+    return index >= 0 ? apps[index] : (hiddenEntry || entry)
   }
 
   function iconUrl(name) {
