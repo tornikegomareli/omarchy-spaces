@@ -1934,14 +1934,14 @@ Panel {
             Rectangle {
               anchors.fill: parent
               visible: !cardCapture.hasContent
-              color: Util.alpha(root.fg, 0.08)
+              color: Util.alpha(root.fgPopup, 0.08)
             }
 
             Rectangle {
               anchors.fill: parent
               color: "transparent"
               border.width: card.highlighted ? 2 : 1
-              border.color: card.highlighted ? Color.accent : Util.alpha(root.fg, 0.18)
+              border.color: card.highlighted ? Commons.Color.accent : Util.alpha(root.fgPopup, 0.18)
               Behavior on border.color { enabled: root.fastDur > 0; ColorAnimation { duration: root.fastDur } }
             }
           }
@@ -1970,7 +1970,7 @@ Panel {
               width: Math.min(implicitWidth, card.width - (cardIcon.visible ? cardIcon.width + parent.spacing : 0))
               text: card.win ? (card.win.title || (card.info ? card.info.name : "")) : ""
               textFormat: Text.PlainText
-              color: root.fg
+              color: root.fgPopup
               opacity: card.highlighted ? 1 : 0.75
               elide: Text.ElideRight
               font.family: root.fontFamily
