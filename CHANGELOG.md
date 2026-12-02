@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Previews → Preview style → Windows shows one card per window, with its
+  title, in place of the workspace miniature. Hovering an app icon narrows the
+  cards to that app (#62, closes #47, @felipecpaiva)
+- Appearance → Bold active workspace, on by default. Off draws the active
+  label in the same weight as the others (#54, @DukeOfContention)
+- Appearance → Pill colours → Theme takes the pill fills from the Omarchy
+  theme, with the accent on the active pill. Neutral stays the default (#55,
+  @DukeOfContention)
 - Agent logos now show on Omarchy's own agent terminal (`org.omarchy.agent`,
   opened by `omarchy-agent`), which was missing from the terminals whose title
   gets checked (from #50)
