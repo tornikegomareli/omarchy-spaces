@@ -9,6 +9,10 @@
   state file to `~/.local/state/omarchy/monitors/workspaces`. Spaces reads it
   and falls back to the 4.5 `monitor-workspaces` file. Before, the 4.6 bar
   fell back to global numbering: workspaces 1–5 showed on every monitor
+- The settings panel and the hover preview draw with the popup colours, not
+  the bar text colour, so they stay readable on a bar without a background
+  (#65). The preview's title numbers the workspace like its pill does, so a
+  second monitor shows "Workspace 1", not "Workspace 11" (#66, @YQJWXZ)
 
 ## 1.8.0
 
