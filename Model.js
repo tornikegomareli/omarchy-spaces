@@ -223,6 +223,15 @@ function parseWorkspaceBlocks(text) {
   return blocks
 }
 
+// Omarchy 4.6 keeps the blocks in monitors/workspaces; 4.5 used
+// monitor-workspaces. Prefer the new file whenever it exists. Each argument is
+// the file's text, or null when it could not be read.
+function workspaceBlocksText(current, legacy) {
+  if (current !== null && current !== undefined) return current
+  if (legacy !== null && legacy !== undefined) return legacy
+  return ""
+}
+
 function monitorWorkspaceBlock(blocks, monitorName, perMonitor) {
   if (!perMonitor || !blocks || !Object.prototype.hasOwnProperty.call(blocks, monitorName)) return -1
   return blocks[monitorName]
@@ -962,7 +971,7 @@ if (typeof module !== "undefined") {
     agentAppId: agentAppId, agentFor: agentFor,
     previewWidth: previewWidth, previewDimensions: previewDimensions, monitorArea: monitorArea, previewLayout: previewLayout, durationFor: durationFor,
     workspaceIds: workspaceIds, workspaceLabel: workspaceLabel, workspaceIcon: workspaceIcon, appKey: appKey,
-    parseWorkspaceBlocks: parseWorkspaceBlocks, monitorWorkspaceBlock: monitorWorkspaceBlock,
+    parseWorkspaceBlocks: parseWorkspaceBlocks, workspaceBlocksText: workspaceBlocksText, monitorWorkspaceBlock: monitorWorkspaceBlock,
     workspaceBlockOf: workspaceBlockOf, workspaceSlotOf: workspaceSlotOf,
     windowPlacements: windowPlacements,
     sortWindows: sortWindows, iconItems: iconItems, truncate: truncate,

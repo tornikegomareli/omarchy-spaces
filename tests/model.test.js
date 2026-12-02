@@ -903,4 +903,16 @@ test("workspaceIcon falls back to the label and honours precedence", () => {
   assert.strictEqual(M.workspaceIcon(named, 11, true), "\u2699")
 })
 
+test("workspaceBlocksText prefers Omarchy 4.6's monitors/workspaces over the 4.5 file", () => {
+  const current = "0\tDP-1\tA\n1\tDP-2\tB\n"
+  const legacy = "1\tDP-1\tA\n2\tDP-2\tB\n"
+  assert.strictEqual(M.workspaceBlocksText(current, legacy), current)
+  assert.strictEqual(M.workspaceBlocksText(null, legacy), legacy)
+  assert.strictEqual(M.workspaceBlocksText(undefined, legacy), legacy)
+  assert.strictEqual(M.workspaceBlocksText(null, null), "")
+  // An existing but empty 4.6 file still wins: Omarchy owns it now.
+  assert.strictEqual(M.workspaceBlocksText("", legacy), "")
+  assert.strictEqual(M.monitorWorkspaceBlock(M.parseWorkspaceBlocks(M.workspaceBlocksText(current, legacy)), "DP-2", true), 1)
+})
+
 if (failed) { console.log(failed + " failed"); process.exit(1) }
