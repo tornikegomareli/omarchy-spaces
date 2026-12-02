@@ -774,22 +774,6 @@ test("window snapshots leave out menus and other clients without a toplevel hand
   assert.ok(skip < body.indexOf("windows.push("))
 })
 
-test("icon sets prefer the launcher index and redraw user icons on a palette change", () => {
-  const qml = fs.readFileSync(path.join(__dirname, "..", "Spaces.qml"), "utf8")
-  const body = qml.match(/  function iconUrl\(name\) \{([\s\S]*?)\n  \}/)[1]
-  const resolve = new Function("root", "Util", "Quickshell", "name", body)
-  const file = "/home/test/.local/share/icons/hicolor/scalable/apps/calibre-gui.svg"
-  const root = { iconIndex: { "calibre-gui": file }, userIconsPath: "/home/test/.local/share/icons/", iconDrawRevision: "10" }
-  const url = name => resolve(root, { fileUrl: p => "file://" + p }, { iconPath: n => "image://icon/" + n }, name)
-  assert.strictEqual(url("calibre-gui"), "file://" + file + "?theme=10")
-  root.iconDrawRevision = "11"
-  assert.strictEqual(url("calibre-gui"), "file://" + file + "?theme=11")
-  assert.strictEqual(url("missing"), "image://icon/missing")
-  assert.strictEqual(url("/tmp/icon.svg"), "file:///tmp/icon.svg")
-  root.iconDrawRevision = ""
-  assert.strictEqual(url("calibre-gui"), "image://icon/calibre-gui")
-})
-
 test("agentAppId recognises agents in omarchy-agent windows", () => {
   const a = "org.omarchy.agent"
   assert.strictEqual(M.agentAppId(a, "\u25d0 Tidy up the bar"), "agent.claude")

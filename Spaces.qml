@@ -722,20 +722,26 @@ Panel {
 
   readonly property string userIconsPath: (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/icons/"
   property string iconDrawRevision: ""
-  property string iconLinksRevision: ""
 
   FileView {
+    // The startup scan covers an existing icon set. If the file is missing,
+    // its first appearance must rescan the newly installed links.
+    property bool initialized: false
+    property string linksRevision: ""
     path: Quickshell.env("HOME") + "/.local/state/omarchy/current/icons.revision"
     watchChanges: true
     preload: true
     printErrors: false
     onFileChanged: reload()
+    onLoadFailed: initialized = true
     onLoaded: {
       var parts = text().trim().split(/\s+/)
       var links = parts[1] || ""
-      var rescan = root.iconDrawRevision && (!links || links !== root.iconLinksRevision)
+      var rescan = initialized && (!links || links !== linksRevision)
+      initialized = true
+      if (!parts[0]) return
       root.iconDrawRevision = parts[0]
-      root.iconLinksRevision = links
+      linksRevision = links
       root.invalidateIcons()
       if (rescan) root.rescanIcons()
     }
