@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -50,8 +51,8 @@ Panel {
 
   readonly property bool vertical: bar ? bar.vertical : false
   readonly property int barSize: bar ? bar.barSize : Style.bar.sizeHorizontal
-  readonly property color fg: bar ? bar.barForeground : Color.foreground
-  readonly property color bg: bar ? bar.background : Color.background
+  readonly property color fg: bar ? bar.barForeground : Commons.Color.foreground
+  readonly property color bg: bar ? bar.background : Commons.Color.background
   // White agent marks swap to their dark twin on a light bar.
   readonly property bool lightBar: 0.2126 * bg.r + 0.7152 * bg.g + 0.0722 * bg.b >= 0.5
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
@@ -66,7 +67,7 @@ Panel {
 
   function activeFill() {
     if (cfg.activeStyle === "solid") return root.fg
-    if (cfg.activeStyle === "accent") return Color.accent
+    if (cfg.activeStyle === "accent") return Commons.Color.accent
     return Util.alpha(root.fg, 0.18)
   }
 
@@ -1171,7 +1172,7 @@ Panel {
           id: urgentGlow
           anchors.fill: parent
           radius: root.pillRadius
-          color: root.bar ? root.bar.urgent : Color.urgent
+          color: root.bar ? root.bar.urgent : Commons.Color.urgent
           opacity: 0
           visible: pill.urgent
 
@@ -1319,7 +1320,7 @@ Panel {
                     width: Math.round(Style.space(5))
                     height: Math.max(2, Math.round(Style.space(2)))
                     radius: height / 2
-                    color: root.cfg.activeStyle === "subtle" ? Color.accent : pill.textColor
+                    color: root.cfg.activeStyle === "subtle" ? Commons.Color.accent : pill.textColor
                   }
 
                   Row {
@@ -1391,7 +1392,7 @@ Panel {
                         width: Math.max(5, Math.round(root.iconPx * 0.36))
                         height: width
                         radius: width / 2
-                        color: root.bar ? root.bar.urgent : Color.urgent
+                        color: root.bar ? root.bar.urgent : Commons.Color.urgent
                         border.width: 1
                         border.color: root.bg
                       }
@@ -1411,8 +1412,8 @@ Panel {
                         Rectangle {
                           anchors.fill: parent
                           radius: width / 2
-                          color: appIcon.agentState === "done" ? Color.accent
-                            : appIcon.agentState === "waiting" ? (root.bar ? root.bar.urgent : Color.urgent)
+                          color: appIcon.agentState === "done" ? Commons.Color.accent
+                            : appIcon.agentState === "waiting" ? (root.bar ? root.bar.urgent : Commons.Color.urgent)
                             : root.bg
                         }
 
@@ -1781,7 +1782,7 @@ Panel {
             anchors.fill: parent
             color: "transparent"
             border.width: thumb.highlighted ? 2 : 1
-            border.color: thumb.highlighted ? Color.accent : Util.alpha(root.fg, 0.18)
+            border.color: thumb.highlighted ? Commons.Color.accent : Util.alpha(root.fg, 0.18)
             Behavior on border.color { enabled: root.fastDur > 0; ColorAnimation { duration: root.fastDur } }
           }
 

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -9,7 +10,7 @@ Item {
   id: root
   required property var cfg
   property QtObject bar: null
-  property color fg: Color.foreground
+  property color fg: Commons.Color.foreground
   property string fontFamily: Style.font.family
   property string section: "icons"
   // Which workspace-icon accordion is open; one at a time, both closed by default.
