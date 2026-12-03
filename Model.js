@@ -10,6 +10,7 @@ var DEFAULTS = {
   persistentWorkspaces: 5,    // workspaces 1..N are always shown
   hideEmpty: false,           // hide empty workspaces, even persistent ones
   perMonitor: false,          // only list workspaces on this bar's monitor
+  numbering: "perMonitor",    // "perMonitor" (Omarchy's blocks of ten) | "global" (real workspace ids)
   iconSize: 16,
   maxIcons: 8,                // overflow collapses into a "+N" chip
   groupApps: false,           // one icon per app, with a window count
@@ -54,6 +55,7 @@ var DEFAULTS = {
 }
 
 var SHOW_APPS = ["all", "active", "hover", "hoverOnly"]
+var NUMBERING = ["perMonitor", "global"]
 var ICON_STYLES = ["color", "mono"]
 var DENSITIES = ["compact", "normal", "roomy"]
 var PILL_SHAPES = ["auto", "oval"]
@@ -89,6 +91,7 @@ function resolveSettings(raw) {
   return {
     showIcons: bool(s.showIcons, d.showIcons),
     showApps: oneOf(s.showApps, SHOW_APPS, d.showApps),
+    numbering: oneOf(s.numbering, NUMBERING, d.numbering),
     persistentWorkspaces: clampInt(s.persistentWorkspaces, 0, 10, d.persistentWorkspaces),
     hideEmpty: bool(s.hideEmpty, d.hideEmpty),
     perMonitor: bool(s.perMonitor, d.perMonitor),
@@ -240,9 +243,29 @@ function workspaceBlocksText(current, legacy) {
   return ""
 }
 
-function monitorWorkspaceBlock(blocks, monitorName, perMonitor) {
-  if (!perMonitor || !blocks || !Object.prototype.hasOwnProperty.call(blocks, monitorName)) return -1
+function monitorWorkspaceBlock(blocks, monitorName, perMonitor, numbering) {
+  if (numbering === "global" || !perMonitor || !blocks || !Object.prototype.hasOwnProperty.call(blocks, monitorName)) return -1
   return blocks[monitorName]
+}
+
+// `hyprctl workspacerules -j` lists every workspace rule. Return the sorted,
+// unique numeric ids of the persistent rules bound to this monitor; named,
+// special and range rules are skipped. Junk input gives an empty list.
+function parseWorkspaceRules(text, monitorName) {
+  var rules
+  try { rules = JSON.parse(String(text || "")) } catch (e) { return [] }
+  if (!Array.isArray(rules)) return []
+  var ids = []
+  for (var i = 0; i < rules.length; i++) {
+    var rule = rules[i]
+    if (!rule || typeof rule !== "object") continue
+    if (rule.monitor !== monitorName || rule.persistent !== true) continue
+    if (typeof rule.workspaceString !== "string" || !/^\d+$/.test(rule.workspaceString)) continue
+    var id = Number(rule.workspaceString)
+    if (!Number.isSafeInteger(id) || id <= 0 || ids.indexOf(id) !== -1) continue
+    ids.push(id)
+  }
+  return ids.sort(function(l, r) { return l - r })
 }
 
 function workspaceBlockOf(id) {
@@ -256,14 +279,17 @@ function workspaceSlotOf(id) {
 // Workspace ids to render. `occupied` maps id -> window count for every
 // normal (positive id) workspace Hyprland knows about. `activeIds` are
 // workspaces that must stay visible even when empty (focused / on-screen).
-function workspaceIds(occupied, activeIds, persistent, hideEmpty, block) {
+// `alwaysShow`, when given, lists the always-shown ids in place of the
+// `persistent` range (global numbering).
+function workspaceIds(occupied, activeIds, persistent, hideEmpty, block, alwaysShow) {
   var ids = []
   function add(id) {
     if (id > 0 && ids.indexOf(id) === -1) ids.push(id)
   }
 
   var base = block >= 0 ? block * 10 : 0
-  if (!hideEmpty) for (var p = 1; p <= persistent; p++) add(base + p)
+  if (!hideEmpty && Array.isArray(alwaysShow)) for (var s = 0; s < alwaysShow.length; s++) add(alwaysShow[s])
+  else if (!hideEmpty) for (var p = 1; p <= persistent; p++) add(base + p)
   for (var key in occupied) {
     var id = Number(key)
     if (occupied[key] > 0 || !hideEmpty) add(id)
@@ -1035,6 +1061,7 @@ if (typeof module !== "undefined") {
     previewWidth: previewWidth, previewDimensions: previewDimensions, monitorArea: monitorArea, previewLayout: previewLayout, windowCards: windowCards, durationFor: durationFor,
     workspaceIds: workspaceIds, workspaceLabel: workspaceLabel, workspaceIcon: workspaceIcon, appKey: appKey,
     parseWorkspaceBlocks: parseWorkspaceBlocks, workspaceBlocksText: workspaceBlocksText, monitorWorkspaceBlock: monitorWorkspaceBlock,
+    NUMBERING: NUMBERING, parseWorkspaceRules: parseWorkspaceRules,
     workspaceBlockOf: workspaceBlockOf, workspaceSlotOf: workspaceSlotOf,
     windowPlacements: windowPlacements, placementsEqual: placementsEqual,
     sortWindows: sortWindows, iconItems: iconItems, truncate: truncate,

@@ -202,6 +202,15 @@ Omarchy's monitor-aware workspace action. Workspaces visiting from another
 monitor keep their global labels. Without a matching monitor entry in the
 state file, or with per-monitor filtering disabled, global numbering remains.
 
+**Numbering** under Workspaces picks how pills are numbered. **Per monitor
+(Omarchy)** follows Omarchy's blocks of ten, so each monitor counts 1-10 as
+above. **Global** always shows the real workspace ids, which suits a
+hyprmoncfg plan such as 1-3 on one monitor, 4-6 on the next and 7-9 on the
+third, and a click goes straight to that id. In Global mode the always-shown
+workspaces come from the monitor's persistent workspace rules, or from the
+workspaces already on it when there are none, instead of **Always show
+workspaces**.
+
 Use Tab / Shift+Tab to move through controls and Enter / Space to activate them. On sliders, use Left / Right to adjust by one, or Home / End for the minimum or maximum. Reset to defaults asks for confirmation before resetting all sections.
 
 To open settings with a key, add this to `~/.config/hypr/bindings.lua`:

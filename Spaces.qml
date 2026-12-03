@@ -118,7 +118,45 @@ Panel {
   readonly property var workspaceBlocks: Model.parseWorkspaceBlocks(
     Model.workspaceBlocksText(root.blocksText, root.legacyBlocksText))
   readonly property int workspaceBlock: Model.monitorWorkspaceBlock(
-    root.workspaceBlocks, root.monitor ? root.monitor.name : "", cfg.perMonitor)
+    root.workspaceBlocks, root.monitor ? root.monitor.name : "", cfg.perMonitor, cfg.numbering)
+
+  // Global numbering shows real ids, so the always-shown workspaces come
+  // from this monitor's persistent workspace rules, or else the workspaces
+  // already on it. Per-monitor numbering keeps the 1..N slots.
+  readonly property string numbering: cfg.numbering
+  onNumberingChanged: root.loadWorkspaceRules()
+  property string rulesText: ""
+  property string pendingRulesText: ""
+  readonly property var ruleIds: Model.parseWorkspaceRules(root.rulesText, root.monitor ? root.monitor.name : "")
+  readonly property var alwaysShowIds: {
+    if (cfg.numbering !== "global") return undefined
+    if (root.ruleIds.length) return root.ruleIds
+    var ids = []
+    var values = Hyprland.workspaces.values
+    for (var i = 0; i < values.length; i++)
+      if (values[i].monitor === root.monitor && values[i].id > 0) ids.push(values[i].id)
+    return ids
+  }
+
+  // A request during a run queues one more for when it exits, like rescanIcons.
+  property bool rulesReloadPending: false
+
+  function loadWorkspaceRules() {
+    if (cfg.numbering !== "global") return
+    root.rulesReloadPending = workspaceRules.running
+    if (!workspaceRules.running) workspaceRules.running = true
+  }
+
+  Process {
+    id: workspaceRules
+    command: ["hyprctl", "workspacerules", "-j"]
+    stdout: SplitParser { onRead: function(line) { root.pendingRulesText += line + "\n" } }
+    onStarted: root.pendingRulesText = ""
+    onExited: {
+      root.rulesText = root.pendingRulesText
+      if (root.rulesReloadPending) Qt.callLater(root.loadWorkspaceRules)
+    }
+  }
 
   FileView {
     path: root.omarchyStateDir + "/monitors/workspaces"
@@ -513,7 +551,7 @@ Panel {
     var occupied = ({})
     for (var id in workspaceMap) occupied[id] = workspaceMap[id].windows.length
     var active = root.currentWorkspaceId > 0 ? [root.currentWorkspaceId] : []
-    return Model.workspaceIds(occupied, active, cfg.persistentWorkspaces, cfg.hideEmpty, root.workspaceBlock)
+    return Model.workspaceIds(occupied, active, cfg.persistentWorkspaces, cfg.hideEmpty, root.workspaceBlock, root.alwaysShowIds)
   }
 
   function focusWorkspace(id) {
@@ -629,15 +667,17 @@ Panel {
         root.setUrgent(event.data, false)
         root.refreshForEvent()
         break
-      case "moveworkspace":
-      case "moveworkspacev2":
-      case "changeworkspaceid":
-      case "renameworkspace":
       case "configreloaded":
       case "monitoradded":
       case "monitoraddedv2":
       case "monitorremoved":
       case "monitorremovedv2":
+        root.loadWorkspaceRules()
+        // fall through
+      case "moveworkspace":
+      case "moveworkspacev2":
+      case "changeworkspaceid":
+      case "renameworkspace":
         // Omarchy 4.5's per-monitor workspaces move and renumber workspaces
         // on every monitor change and config reload; Quickshell only learns
         // the result by asking Hyprland again.
@@ -911,6 +951,7 @@ Panel {
     faviconDebounce.restart()
     Hyprland.refreshToplevels()
     root.syncMonitors()
+    root.loadWorkspaceRules()
   }
 
   // ------------------------------------------------------------ previews

@@ -160,6 +160,16 @@
         "default": false
       },
       {
+        "key": "numbering",
+        "type": "enum",
+        "label": "Numbering",
+        "options": [
+          "perMonitor",
+          "global"
+        ],
+        "default": "perMonitor"
+      },
+      {
         "key": "scrollSwitch",
         "type": "bool",
         "label": "Scroll to switch workspaces",

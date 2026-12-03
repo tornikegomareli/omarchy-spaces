@@ -995,4 +995,39 @@ test("placementsEqual holds only while nothing a pill shows changed", () => {
   assert.ok(!M.placementsEqual(M.windowPlacements(two, {}), base))
 })
 
+test("numbering defaults to perMonitor, keeps global and rejects junk", () => {
+  assert.strictEqual(M.resolveSettings({}).numbering, "perMonitor")
+  assert.strictEqual(M.resolveSettings({ numbering: "global" }).numbering, "global")
+  assert.strictEqual(M.resolveSettings({ numbering: "bogus" }).numbering, "perMonitor")
+  assert.strictEqual(M.resolveSettings({ numbering: 1 }).numbering, "perMonitor")
+})
+
+test("global numbering drops the monitor's block", () => {
+  const blocks = M.parseWorkspaceBlocks("0\teDP-1\tLaptop\n1\tDP-1\tExternal\n")
+  assert.strictEqual(M.monitorWorkspaceBlock(blocks, "DP-1", true, "global"), -1)
+  assert.strictEqual(M.monitorWorkspaceBlock(blocks, "DP-1", true, "perMonitor"), 1)
+  assert.strictEqual(M.monitorWorkspaceBlock(blocks, "DP-1", false, "perMonitor"), -1)
+})
+
+test("parseWorkspaceRules keeps this monitor's persistent numeric rules", () => {
+  const out = '[{"workspaceString":"1","monitor":"eDP-1","persistent":true},{"workspaceString":"4","monitor":"DP-2","persistent":true},{"workspaceString":"2","monitor":"eDP-1","persistent":false},{"workspaceString":"special:qconsole","enabled":true,"border":false},{"workspaceString":"name:web","monitor":"eDP-1","persistent":true},{"workspaceString":"3","monitor":"eDP-1","persistent":true},{"workspaceString":"1","monitor":"eDP-1","persistent":true}]'
+  assert.deepStrictEqual(M.parseWorkspaceRules(out, "eDP-1"), [1, 3])
+  assert.deepStrictEqual(M.parseWorkspaceRules(out, "DP-2"), [4])
+  assert.deepStrictEqual(M.parseWorkspaceRules(out, "HDMI-A-1"), [])
+  const pretty = JSON.stringify([{ workspaceString: "10", monitor: "DP-2", persistent: true },
+    { workspaceString: "5", monitor: "DP-2", persistent: true }, { workspaceString: "0", monitor: "DP-2", persistent: true },
+    { workspaceString: "r[1-3]", monitor: "DP-2", persistent: true }], null, 4)
+  assert.deepStrictEqual(M.parseWorkspaceRules(pretty, "DP-2"), [5, 10])
+  for (const junk of ["", "not json", "{}", '[null, 5, "x"]', null, undefined])
+    assert.deepStrictEqual(M.parseWorkspaceRules(junk, "eDP-1"), [])
+})
+
+test("workspaceIds alwaysShow replaces the persistent range", () => {
+  assert.deepStrictEqual(M.workspaceIds({ 9: 1 }, [], 5, false, -1, [4, 6]), [4, 6, 9])
+  assert.deepStrictEqual(M.workspaceIds({ 9: 1, 4: 0 }, [], 5, true, -1, [4, 6]), [9])
+  assert.deepStrictEqual(M.workspaceIds({ 7: 2, 2: 0 }, [9], 3, false, -1, undefined), M.workspaceIds({ 7: 2, 2: 0 }, [9], 3, false))
+  assert.deepStrictEqual(M.workspaceIds({ 12: 1 }, [], 3, false, 1, undefined), [11, 12, 13])
+  assert.deepStrictEqual(M.workspaceIds({}, [2], 5, false, -1, []), [2])
+})
+
 if (failed) { console.log(failed + " failed"); process.exit(1) }
