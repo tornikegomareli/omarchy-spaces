@@ -138,8 +138,13 @@ Panel {
     return ids
   }
 
+  // A request during a run queues one more for when it exits, like rescanIcons.
+  property bool rulesReloadPending: false
+
   function loadWorkspaceRules() {
-    if (cfg.numbering === "global" && !workspaceRules.running) workspaceRules.running = true
+    if (cfg.numbering !== "global") return
+    root.rulesReloadPending = workspaceRules.running
+    if (!workspaceRules.running) workspaceRules.running = true
   }
 
   Process {
@@ -147,7 +152,10 @@ Panel {
     command: ["hyprctl", "workspacerules", "-j"]
     stdout: SplitParser { onRead: function(line) { root.pendingRulesText += line + "\n" } }
     onStarted: root.pendingRulesText = ""
-    onExited: root.rulesText = root.pendingRulesText
+    onExited: {
+      root.rulesText = root.pendingRulesText
+      if (root.rulesReloadPending) Qt.callLater(root.loadWorkspaceRules)
+    }
   }
 
   FileView {
