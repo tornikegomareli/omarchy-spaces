@@ -161,40 +161,46 @@ Item {
           // ---- Appearance
           SectionTitle { text: "APPEARANCE" }
 
-          ChoiceSetting {
-            title: "ACTIVE WORKSPACE"
-            key: "activeStyle"
-            options: [
-              { value: "subtle", label: "Subtle" },
-              { value: "solid", label: "Solid" },
-              { value: "accent", label: "Accent" }
-            ]
-          }
+          SettingsGrid {
+            ChoiceSetting {
+              width: parent.cellWidth
+              title: "ACTIVE WORKSPACE"
+              key: "activeStyle"
+              options: [
+                { value: "subtle", label: "Subtle" },
+                { value: "solid", label: "Solid" },
+                { value: "accent", label: "Accent" }
+              ]
+            }
 
-          ToggleSetting {
-            label: "Bold active workspace"
-            description: "Draw the active workspace's number or glyph in bold"
-            key: "boldActive"
-          }
+            ChoiceSetting {
+              width: parent.cellWidth
+              title: "FOCUSED APP"
+              key: "iconHighlight"
+              options: [
+                { value: "tile", label: "Tile" },
+                { value: "dot", label: "Dot" }
+              ]
+            }
 
-          ChoiceSetting {
-            title: "FOCUSED APP"
-            key: "iconHighlight"
-            options: [
-              { value: "tile", label: "Tile" },
-              { value: "dot", label: "Dot" }
-            ]
-          }
+            ChoiceSetting {
+              width: parent.cellWidth
+              title: "WORKSPACE LABEL"
+              key: "labelStyle"
+              options: [
+                { value: "number", label: "Number" },
+                { value: "glyph", label: "Glyph" },
+                { value: "custom", label: "Custom" },
+                { value: "none", label: "None" }
+              ]
+            }
 
-          ChoiceSetting {
-            title: "WORKSPACE LABEL"
-            key: "labelStyle"
-            options: [
-              { value: "number", label: "Number" },
-              { value: "glyph", label: "Glyph" },
-              { value: "custom", label: "Custom" },
-              { value: "none", label: "None" }
-            ]
+            ToggleSetting {
+              width: parent.cellWidth
+              label: "Bold active workspace"
+              description: "Draw the active workspace's number or glyph in bold"
+              key: "boldActive"
+            }
           }
 
           // ---- Workspace icons (label style "custom"). Two accordions keep the
@@ -261,9 +267,6 @@ Item {
             }
           }
 
-          // ---- Pill size: the two pixel settings plus the pill fill. The heading
-          // is the same small-caps label as every other group, and the group keeps
-          // the 8 px heading-to-content gap the other settings use.
           Column {
             width: parent.width
             spacing: Style.space(8)
@@ -275,8 +278,24 @@ Item {
             }
 
             PillPreview { }
+          }
+
+          SettingsGrid {
+            preferredFirstColumnWidth: Math.max(pillShapeChoice.naturalWidth, pillColorsChoice.naturalWidth)
+
+            ChoiceSetting {
+              id: pillShapeChoice
+              width: parent.firstColumnWidth
+              title: "PILL SHAPE"
+              key: "pillShape"
+              options: [
+                { value: "auto", label: "Auto" },
+                { value: "oval", label: "Oval" }
+              ]
+            }
 
             PillSizeSetting {
+              width: parent.secondColumnWidth
               title: "PILL HEIGHT"
               key: "pillHeight"
               maximum: Math.min(Model.PILL_LIMITS.heightMax, Math.max(Model.PILL_LIMITS.heightMin, root.barHeight))
@@ -286,25 +305,9 @@ Item {
               hint: Model.PILL_LIMITS.heightMin + " px min, bar height max."
             }
 
-            PillSizeSetting {
-              title: "PILL PADDING"
-              key: "pillPadding"
-              maximum: Model.PILL_LIMITS.paddingMax
-              shownValue: Math.round(root.pillPad)
-              autoValue: root.autoPillPad
-              hint: "Same on both sides."
-            }
-
             ChoiceSetting {
-              title: "PILL SHAPE"
-              key: "pillShape"
-              options: [
-                { value: "auto", label: "Auto" },
-                { value: "oval", label: "Oval" }
-              ]
-            }
-
-            ChoiceSetting {
+              id: pillColorsChoice
+              width: parent.firstColumnWidth
               title: "PILL COLOURS"
               key: "pillColors"
               options: [
@@ -313,37 +316,63 @@ Item {
               ]
             }
 
+            PillSizeSetting {
+              width: parent.secondColumnWidth
+              title: "PILL PADDING"
+              key: "pillPadding"
+              maximum: Model.PILL_LIMITS.paddingMax
+              shownValue: Math.round(root.pillPad)
+              autoValue: root.autoPillPad
+              hint: "Same on both sides."
+            }
+          }
+
+          SettingsGrid {
+            preferredFirstColumnWidth: densityChoice.naturalWidth
+            minimumSecondColumnWidth: settingsButtonChoice.naturalWidth
+            readonly property real cardHeight: Math.max(pillBackgroundToggle.implicitHeight, pillBorderToggle.implicitHeight)
+
             ToggleSetting {
+              id: pillBackgroundToggle
+              width: parent.firstColumnWidth
+              height: parent.columns === 2 ? parent.cardHeight : implicitHeight
               label: "Pill background"
-              description: "Fill behind occupied and hovered workspaces"
+              description: "Fill occupied and hovered workspaces"
               key: "pillBackground"
             }
 
             ToggleSetting {
+              id: pillBorderToggle
+              width: parent.secondColumnWidth
+              height: parent.columns === 2 ? parent.cardHeight : implicitHeight
               label: "Pill border"
               description: "Outline around a workspace's number and icons, so they read as one box"
               key: "pillBorder"
             }
-          }
 
-          ChoiceSetting {
-            title: "DENSITY"
-            key: "density"
-            options: [
-              { value: "compact", label: "Compact" },
-              { value: "normal", label: "Normal" },
-              { value: "roomy", label: "Roomy" }
-            ]
-          }
+            ChoiceSetting {
+              id: densityChoice
+              width: parent.firstColumnWidth
+              title: "DENSITY"
+              key: "density"
+              options: [
+                { value: "compact", label: "Compact" },
+                { value: "normal", label: "Normal" },
+                { value: "roomy", label: "Roomy" }
+              ]
+            }
 
-          ChoiceSetting {
-            title: "SETTINGS BUTTON"
-            key: "settingsButton"
-            options: [
-              { value: "hover", label: "On hover" },
-              { value: "always", label: "Always" },
-              { value: "never", label: "Right-click only" }
-            ]
+            ChoiceSetting {
+              id: settingsButtonChoice
+              width: parent.secondColumnWidth
+              title: "SETTINGS BUTTON"
+              key: "settingsButton"
+              options: [
+                { value: "hover", label: "On hover" },
+                { value: "always", label: "Always" },
+                { value: "never", label: "Right-click only" }
+              ]
+            }
           }
 
 
@@ -519,15 +548,35 @@ Item {
     font.bold: true
   }
 
+  component SettingsGrid: Grid {
+    property real preferredFirstColumnWidth: 0
+    property real minimumSecondColumnWidth: Style.space(200)
+    width: parent.width
+    columns: width >= Math.max(Style.space(450), preferredFirstColumnWidth + columnSpacing + minimumSecondColumnWidth) ? 2 : 1
+    rowSpacing: Style.space(12)
+    columnSpacing: Style.space(16)
+    readonly property real cellWidth: (width - (columns - 1) * columnSpacing) / columns
+    readonly property real firstColumnWidth: columns === 2 && preferredFirstColumnWidth > 0 ? preferredFirstColumnWidth : cellWidth
+    readonly property real secondColumnWidth: columns === 2 ? width - firstColumnWidth - columnSpacing : width
+  }
+
   component ChoiceSetting: Column {
     property string title: ""
     property string key: ""
     property var options: []
+    readonly property real naturalWidth: {
+      var total = 0
+      for (const child of choices.children) {
+        if (child !== choiceButtons) total += child.implicitWidth + choices.spacing
+      }
+      return Math.ceil(Math.max(choiceHeading.implicitWidth, total - choices.spacing))
+    }
 
     width: parent ? parent.width : 0
     spacing: Style.space(8)
 
     PanelSectionHeader {
+      id: choiceHeading
       text: parent.title
       foreground: root.fg
       fontFamily: root.fontFamily
@@ -539,6 +588,7 @@ Item {
       property string settingKey: parent.key
       spacing: Style.space(6)
       Repeater {
+        id: choiceButtons
         model: choices.parent.options
         delegate: Button {
           required property var modelData
