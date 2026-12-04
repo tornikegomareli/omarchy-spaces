@@ -5,9 +5,10 @@ import Quickshell
 import qs.Commons
 import "Model.js" as Model
 Window {
+  id: testWindow
   visible: true
-  width: 680
-  height: Math.max(520, form.implicitHeight) + 32
+  width: Style.space(680) + 32
+  height: Math.max(Style.space(520), form.implicitHeight) + 32
   SpacesSettings {
     id: form
     anchors.fill: parent
@@ -69,6 +70,52 @@ Window {
       equal(form.cfg.hideEmpty, false)
       equal(form.cfg.persistentWorkspaces, 5)
       form.section = "appearance"
+      wait(50)
+      var pairs = [["activeStyle", "iconHighlight"], ["labelStyle", "boldActive"],
+        ["pillShape", "pillHeight"], ["pillColors", "pillPadding"],
+        ["pillBackground", "pillBorder"], ["density", "settingsButton"]]
+      for (var pair of pairs) {
+        var left = find(form, "key", pair[0])
+        var right = find(form, "key", pair[1])
+        equal(left.y, right.y)
+        if (left.x >= right.x)
+          throw new Error(pair[0] + " should sit to the left of " + pair[1])
+      }
+      var shapeSetting = find(form, "key", "pillShape")
+      var colorSetting = find(form, "key", "pillColors")
+      var heightSetting = find(form, "key", "pillHeight")
+      var paddingSetting = find(form, "key", "pillPadding")
+      equal(shapeSetting.width, Math.max(shapeSetting.naturalWidth, colorSetting.naturalWidth))
+      equal(colorSetting.width, shapeSetting.width)
+      equal(heightSetting.width, heightSetting.parent.width - heightSetting.x)
+      equal(paddingSetting.width, heightSetting.width)
+      if (heightSetting.width <= shapeSetting.width)
+        throw new Error("Expected the slider column to use more width")
+      var backgroundSetting = find(form, "key", "pillBackground")
+      var borderSetting = find(form, "key", "pillBorder")
+      equal(backgroundSetting.height, borderSetting.height)
+      equal(borderSetting.x + borderSetting.width, borderSetting.parent.width)
+      var densitySetting = find(form, "key", "density")
+      var settingsButton = find(form, "key", "settingsButton")
+      equal(densitySetting.width, densitySetting.naturalWidth)
+      equal(backgroundSetting.width, densitySetting.width)
+      equal(borderSetting.x, settingsButton.x)
+      equal(borderSetting.width, settingsButton.width)
+      if (densitySetting.y < backgroundSetting.y + backgroundSetting.height)
+        throw new Error("Expected Density to sit below Pill background")
+      var onHover = find(settingsButton, "text", "On hover")
+      var rightClickOnly = find(settingsButton, "text", "Right-click only")
+      equal(rightClickOnly.y, onHover.y)
+      testWindow.width = Style.space(540) + 32
+      wait(50)
+      equal(shapeSetting.x, heightSetting.x)
+      if (shapeSetting.y >= heightSetting.y)
+        throw new Error("Pill settings did not stack at narrow widths")
+      equal(backgroundSetting.width, backgroundSetting.parent.width)
+      equal(borderSetting.width, borderSetting.parent.width)
+      if (backgroundSetting.y >= borderSetting.y)
+        throw new Error("Pill toggles did not stack at narrow widths")
+      testWindow.width = Style.space(680) + 32
       wait(50)
       var heightSlider = find(find(form, "key", "pillHeight"), "integer", true)
       heightSlider.forceActiveFocus()
