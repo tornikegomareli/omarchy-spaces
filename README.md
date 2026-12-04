@@ -189,6 +189,8 @@ If you added the Cursor hook, remove those entries from `~/.cursor/hooks.json`.
 
 Settings are organised into App icons, Windows, Appearance, Workspaces, Previews, and Behaviour. Each section fits its controls without an internal scroll area, and changes apply automatically and are saved to `~/.config/omarchy/shell.json`.
 
+Spaces follows Omarchy's language under **Setup → Region → Language**. Choose **简体中文** for Simplified Chinese settings, previews, and tooltips. Other languages use the English catalog.
+
 With **Custom** selected under Appearance → Workspace label, the icon fields live in two collapsible groups: **Active workspace icon** for the focused workspace and **Workspaces 1-10** for a grid of ten, one open at a time and both closed by default, so the panel stays short.
 
 Under Appearance, **Pill height** and **Pill padding** size the pills by hand. Both are 0 by default, which keeps the automatic pill height (bar height minus the usual inset) and the padding that comes from the density. Set Pill height to 8 px or more for a thinner pill with bar background above and below it; it is capped to the bar height. Set Pill padding to 1–24 for the space inside each pill, the same on the left and on the right. Radius, icon size and centring follow the height. **Pill shape → Oval** gives the pills round ends whatever your window rounding, with a little more padding so icons clear the ends. **Focused app → Dot** drops the tiles behind app icons and marks the focused app with a small dot under it, like a dock.
@@ -313,6 +315,7 @@ node tests/model.test.js
 node tests/opencode-plugin.test.js
 node tests/omp-extension.test.js
 node tests/cursor-reporter.test.js
+node tests/i18n.test.js
 bash tests/settings.sh
 # Optional: opens a temporary Wayland window to test the settings gear and full-bar workspace targets
 bash tests/gear.sh

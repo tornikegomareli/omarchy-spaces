@@ -27,6 +27,11 @@ Panel {
   ipcTarget: "tornikegomareli.spaces"
   manageIpc: false
 
+  Commons.Translations {
+    id: strings
+    directory: Qt.resolvedUrl("i18n")
+  }
+
   // ------------------------------------------------------------ settings
 
   readonly property var cfg: Model.resolveSettings(root.settings)
@@ -1174,7 +1179,7 @@ Panel {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: root.toggle()
-        onContainsMouseChanged: containsMouse ? root.showTip(gear, "Spaces settings") : root.hideTip(gear)
+        onContainsMouseChanged: containsMouse ? root.showTip(gear, strings.t("settings.title")) : root.hideTip(gear)
       }
     }
 
@@ -1458,6 +1463,7 @@ Panel {
                         Text {
                           anchors.centerIn: parent
                           text: Model.fallbackLetter(appIcon.info.name, appIcon.item ? appIcon.item.appId : "")
+                          textFormat: Text.PlainText
                           color: pill.textColor
                           font.family: root.fontFamily
                           font.pixelSize: Math.round(root.iconPx * 0.62)
@@ -1564,7 +1570,7 @@ Panel {
                         Text {
                           id: countText
                           anchors.centerIn: parent
-                          text: appIcon.item ? String(appIcon.item.count) : ""
+                          text: appIcon.item ? Commons.I18n.formatNumber(appIcon.item.count) : ""
                           color: root.bg
                           font.family: root.fontFamily
                           font.pixelSize: Math.max(7, Math.round(root.iconPx * 0.45))
@@ -1608,9 +1614,15 @@ Panel {
                         root.highlightAddresses = appIcon.item.addresses || [appIcon.item.address]
                         root.previewHandoffPending = true
                         var tip = appIcon.item.title || appIcon.info.name
-                        if (appIcon.item.count > 1) tip = appIcon.info.name + " (" + appIcon.item.count + " windows)"
-                        var agentText = { working: "Agent working", waiting: "Agent needs your input", done: "Agent finished" }[appIcon.agentState]
-                        if (agentText) tip = agentText + " \u00b7 " + tip
+                        var count = appIcon.item.count
+                        if (count > 1)
+                          tip = strings.tn("tooltip.appWindows", count).arg(Commons.I18n.formatNumber(count)).arg(appIcon.info.name)
+                        var agentText = {
+                          working: strings.t("tooltip.agentWorking"),
+                          waiting: strings.t("tooltip.agentWaiting"),
+                          done: strings.t("tooltip.agentDone")
+                        }[appIcon.agentState]
+                        if (agentText) tip = strings.t("tooltip.agentWindow").arg(agentText).arg(tip)
                         if (!root.previewOpen) root.showTip(appIcon, tip)
                       } else {
                         // Keep the thumbnail raised while crossing into the
@@ -1627,7 +1639,7 @@ Panel {
               // "+N" chip for windows beyond maxIcons.
               Text {
                 visible: pill.iconData.overflow > 0
-                text: "+" + pill.iconData.overflow
+                text: "+" + Commons.I18n.formatNumber(pill.iconData.overflow)
                 color: pill.textColor
                 opacity: 0.8
                 font.family: root.fontFamily
@@ -1722,7 +1734,8 @@ Panel {
           anchors.right: previewCount.left
           anchors.rightMargin: Style.space(8)
           anchors.verticalCenter: parent.verticalCenter
-          text: "Workspace " + Model.workspaceLabel(root.previewWorkspaceId, false, "number", root.workspaceBlock)
+          readonly property string workspaceNumber: Model.workspaceLabel(root.previewWorkspaceId, false, "number", root.workspaceBlock)
+          text: strings.t("preview.workspace").arg(Commons.I18n.formatNumber(Number(workspaceNumber)))
           textFormat: Text.PlainText
           color: root.fgPopup
           font.family: root.fontFamily
@@ -1736,7 +1749,7 @@ Panel {
           anchors.right: parent.right
           anchors.verticalCenter: parent.verticalCenter
           readonly property int count: preview.workspace ? preview.workspace.windows.length : 0
-          text: count + (count === 1 ? " WINDOW" : " WINDOWS")
+          text: strings.tn("preview.windows", count).arg(Commons.I18n.formatNumber(count))
           color: Util.alpha(root.fgPopup, 0.7)
           font.family: root.fontFamily
           font.pixelSize: Style.font.caption
@@ -1785,7 +1798,7 @@ Panel {
         id: previewFooter
         width: preview.mapWidth
         readonly property var hovered: root.windowByAddress(root.highlightAddress)
-        text: hovered ? hovered.title : "Click a window to jump to it"
+        text: hovered ? hovered.title : strings.t("preview.clickWindow")
         textFormat: Text.PlainText
         color: root.fgPopup
         opacity: hovered ? 0.9 : 0.5

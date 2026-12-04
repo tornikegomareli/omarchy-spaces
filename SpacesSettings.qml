@@ -20,6 +20,11 @@ Item {
   signal resetRequested()
   signal closeRequested()
 
+  Commons.Translations {
+    id: strings
+    directory: Qt.resolvedUrl("i18n")
+  }
+
   // Same geometry the widget renders, so the pill-size preview and the "Auto"
   // labels show the real numbers instead of a second opinion.
   readonly property int barHeight: bar ? bar.barSize : Style.bar.sizeHorizontal
@@ -48,12 +53,12 @@ Item {
       Column {
         id: heading
         spacing: Style.space(3)
-        Text { text: "Spaces settings"; color: root.fg; font.family: root.fontFamily; font.pixelSize: Style.font.title; font.bold: true }
-        Text { text: "Changes apply automatically"; color: root.fg; opacity: 0.7; font.family: root.fontFamily; font.pixelSize: Style.font.caption }
+        Text { text: strings.t("settings.title"); color: root.fg; font.family: root.fontFamily; font.pixelSize: Style.font.title; font.bold: true }
+        Text { text: strings.t("settings.autoApply"); color: root.fg; opacity: 0.7; font.family: root.fontFamily; font.pixelSize: Style.font.caption }
       }
       Button {
         anchors.right: parent.right
-        text: "Close"
+        text: strings.t("settings.close")
         focusable: true
         foreground: root.fg
         fontFamily: root.fontFamily
@@ -71,14 +76,14 @@ Item {
     width: Style.space(126)
       spacing: Style.space(6)
       Repeater {
-        model: [{value: "icons", label: "App icons"}, {value: "windows", label: "Windows"}, {value: "appearance", label: "Appearance"},
-                {value: "workspaces", label: "Workspaces"}, {value: "previews", label: "Previews"},
-                {value: "behavior", label: "Behaviour"}]
+        model: [{value: "icons", labelKey: "sections.icons"}, {value: "windows", labelKey: "sections.windows"}, {value: "appearance", labelKey: "sections.appearance"},
+                {value: "workspaces", labelKey: "sections.workspaces"}, {value: "previews", labelKey: "sections.previews"},
+                {value: "behavior", labelKey: "sections.behaviour"}]
         delegate: Button {
           required property var modelData
           width: navigation.width
           leftAlign: true
-          text: modelData.label
+          text: strings.t(modelData.labelKey)
           selected: root.section === modelData.value
           bordered: true
           focusable: true
@@ -103,38 +108,38 @@ Item {
         spacing: Style.space(12)
         visible: root.section === "icons"
           // ---- App icons
-          SectionTitle { text: "APP ICONS" }
+          SectionTitle { text: strings.t("headings.icons") }
 
           ToggleSetting {
-            label: "Show app icons"
-            description: root.cfg.showIcons ? "Icons of open apps appear in workspace pills" : "Hidden: only workspace labels are shown"
+            label: strings.t("icons.show")
+            description: root.cfg.showIcons ? strings.t("icons.shownHint") : strings.t("icons.hiddenHint")
             key: "showIcons"
           }
 
           ChoiceSetting {
             visible: root.cfg.showIcons
-            title: "SHOW ICONS ON"
+            title: strings.t("icons.showOn")
             key: "showApps"
             options: [
-              { value: "all", label: "Always" },
-              { value: "active", label: "Active" },
-              { value: "hover", label: "Active + hover" },
-              { value: "hoverOnly", label: "Hover" }
+              { value: "all", labelKey: "options.always" },
+              { value: "active", labelKey: "options.active" },
+              { value: "hover", labelKey: "options.activeAndHover" },
+              { value: "hoverOnly", labelKey: "options.hover" }
             ]
           }
 
           ChoiceSetting {
             visible: root.cfg.showIcons
-            title: "ICON STYLE"
+            title: strings.t("icons.style")
             key: "iconStyle"
             options: [
-              { value: "color", label: "Color" },
-              { value: "mono", label: "Monochrome" }
+              { value: "color", labelKey: "options.color" },
+              { value: "mono", labelKey: "options.mono" }
             ]
           }
 
-          SliderSetting { visible: root.cfg.showIcons; title: "ICON SIZE"; key: "iconSize"; minimum: 12; maximum: 24; suffix: "px" }
-          SliderSetting { visible: root.cfg.showIcons; title: "MAX ICONS PER WORKSPACE"; key: "maxIcons"; minimum: 1; maximum: 20 }
+          SliderSetting { visible: root.cfg.showIcons; title: strings.t("icons.size"); key: "iconSize"; minimum: 12; maximum: 24; valueFormat: strings.t("units.pixels") }
+          SliderSetting { visible: root.cfg.showIcons; title: strings.t("icons.limit"); key: "maxIcons"; minimum: 1; maximum: 20 }
 
 
       }
@@ -142,58 +147,58 @@ Item {
         width: parent.width
         spacing: Style.space(12)
         visible: root.section === "windows"
-        SectionTitle { text: "WINDOWS" }
-          ToggleSetting { visible: root.cfg.showIcons; label: "Group windows by app"; description: "One icon per app with a window count"; key: "groupApps" }
-          ToggleSetting { visible: root.cfg.showIcons; label: "Dim unfocused windows"; description: "On the active workspace"; key: "dimUnfocused" }
-          ToggleSetting { visible: root.cfg.showIcons; label: "Show focused window title"; description: "Next to its icon"; key: "focusedTitle" }
-          SliderSetting { visible: root.cfg.showIcons && root.cfg.focusedTitle; title: "TITLE LENGTH"; key: "titleLength"; minimum: 8; maximum: 60; suffix: " characters" }
-          ToggleSetting { visible: root.cfg.showIcons; label: "Chromium tab favicons"; description: "Opt in to reading Chromium's history and favicon files for browser tab icons"; key: "chromiumFavicons" }
-          ToggleSetting { visible: root.cfg.showIcons; label: "Agent status"; description: "Badges on terminals running coding agents"; key: "agentStatus" }
-          ToggleSetting { visible: root.cfg.showIcons; label: "Agent icons"; description: "Claude, Codex and Grok logos on terminals running them"; key: "agentIcons" }
+        SectionTitle { text: strings.t("headings.windows") }
+          ToggleSetting { visible: root.cfg.showIcons; label: strings.t("windows.group"); description: strings.t("windows.groupHint"); key: "groupApps" }
+          ToggleSetting { visible: root.cfg.showIcons; label: strings.t("windows.dim"); description: strings.t("windows.dimHint"); key: "dimUnfocused" }
+          ToggleSetting { visible: root.cfg.showIcons; label: strings.t("windows.focusedTitle"); description: strings.t("windows.focusedTitleHint"); key: "focusedTitle" }
+          SliderSetting { visible: root.cfg.showIcons && root.cfg.focusedTitle; title: strings.t("windows.titleLength"); key: "titleLength"; minimum: 8; maximum: 60; valueFormat: strings.t("units.characters") }
+          ToggleSetting { visible: root.cfg.showIcons; label: strings.t("windows.chromiumFavicons"); description: strings.t("windows.chromiumFaviconsHint"); key: "chromiumFavicons" }
+          ToggleSetting { visible: root.cfg.showIcons; label: strings.t("windows.agentStatus"); description: strings.t("windows.agentStatusHint"); key: "agentStatus" }
+          ToggleSetting { visible: root.cfg.showIcons; label: strings.t("windows.agentIcons"); description: strings.t("windows.agentIconsHint"); key: "agentIcons" }
 
-        ToggleSetting { label: "Highlight urgent windows"; description: "Pulse workspaces asking for attention"; key: "urgentHighlight" }
-        ToggleSetting { label: "Tooltips"; description: "Window titles on hover"; key: "tooltips" }
+        ToggleSetting { label: strings.t("windows.urgent"); description: strings.t("windows.urgentHint"); key: "urgentHighlight" }
+        ToggleSetting { label: strings.t("windows.tooltips"); description: strings.t("windows.tooltipsHint"); key: "tooltips" }
       }
       Column {
         width: parent.width
         spacing: Style.space(12)
         visible: root.section === "appearance"
           // ---- Appearance
-          SectionTitle { text: "APPEARANCE" }
+          SectionTitle { text: strings.t("headings.appearance") }
 
           ChoiceSetting {
-            title: "ACTIVE WORKSPACE"
+            title: strings.t("appearance.activeStyle")
             key: "activeStyle"
             options: [
-              { value: "subtle", label: "Subtle" },
-              { value: "solid", label: "Solid" },
-              { value: "accent", label: "Accent" }
+              { value: "subtle", labelKey: "options.subtle" },
+              { value: "solid", labelKey: "options.solid" },
+              { value: "accent", labelKey: "options.accent" }
             ]
           }
 
           ToggleSetting {
-            label: "Bold active workspace"
-            description: "Draw the active workspace's number or glyph in bold"
+            label: strings.t("appearance.boldActive")
+            description: strings.t("appearance.boldActiveHint")
             key: "boldActive"
           }
 
           ChoiceSetting {
-            title: "FOCUSED APP"
+            title: strings.t("appearance.focusedApp")
             key: "iconHighlight"
             options: [
-              { value: "tile", label: "Tile" },
-              { value: "dot", label: "Dot" }
+              { value: "tile", labelKey: "options.tile" },
+              { value: "dot", labelKey: "options.dot" }
             ]
           }
 
           ChoiceSetting {
-            title: "WORKSPACE LABEL"
+            title: strings.t("appearance.label")
             key: "labelStyle"
             options: [
-              { value: "number", label: "Number" },
-              { value: "glyph", label: "Glyph" },
-              { value: "custom", label: "Custom" },
-              { value: "none", label: "None" }
+              { value: "number", labelKey: "options.number" },
+              { value: "glyph", labelKey: "options.glyph" },
+              { value: "custom", labelKey: "options.custom" },
+              { value: "none", labelKey: "options.none" }
             ]
           }
 
@@ -207,7 +212,7 @@ Item {
             Text {
               width: parent.width
               wrapMode: Text.WordWrap
-              text: "Emoji or Nerd Font glyphs. Empty fields fall back to the number."
+              text: strings.t("appearance.customIconHint")
               color: root.fg
               opacity: 0.7
               font.family: root.fontFamily
@@ -215,7 +220,7 @@ Item {
             }
 
             AccordionHeader {
-              title: "Active workspace icon"
+              title: strings.t("appearance.activeIcon")
               group: "active"
             }
 
@@ -224,12 +229,12 @@ Item {
               spacing: Style.space(6)
               visible: root.labelGroup === "active"
 
-              IconField { title: "ICON"; key: "activeIcon"; fieldWidth: Style.space(96) }
+              IconField { title: strings.t("appearance.icon"); key: "activeIcon"; fieldWidth: Style.space(96) }
 
               Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "Used by the focused workspace when it has no icon of its own."
+                text: strings.t("appearance.activeIconHint")
                 color: root.fg
                 opacity: 0.7
                 font.family: root.fontFamily
@@ -238,7 +243,7 @@ Item {
             }
 
             AccordionHeader {
-              title: "Workspaces 1-10"
+              title: strings.t("appearance.workspaceIcons")
               group: "workspaces"
             }
 
@@ -253,7 +258,7 @@ Item {
                 model: 10
                 delegate: IconField {
                   required property int index
-                  title: String(index + 1)
+                  title: Commons.I18n.formatNumber(index + 1)
                   key: "wsIcon" + (index + 1)
                   fieldWidth: (iconGrid.width - (iconGrid.columns - 1) * iconGrid.spacing) / iconGrid.columns
                 }
@@ -269,7 +274,7 @@ Item {
             spacing: Style.space(8)
 
             PanelSectionHeader {
-              text: "PILL SIZE"
+              text: strings.t("appearance.pillSize")
               foreground: root.fg
               fontFamily: root.fontFamily
             }
@@ -277,72 +282,72 @@ Item {
             PillPreview { }
 
             PillSizeSetting {
-              title: "PILL HEIGHT"
+              title: strings.t("appearance.pillHeight")
               key: "pillHeight"
               maximum: Math.min(Model.PILL_LIMITS.heightMax, Math.max(Model.PILL_LIMITS.heightMin, root.barHeight))
               floor: Model.PILL_LIMITS.heightMin
               shownValue: root.pillHeight
               autoValue: root.autoPillHeight
-              hint: Model.PILL_LIMITS.heightMin + " px min, bar height max."
+              hint: strings.t("appearance.pillHeightHint").arg(Commons.I18n.formatNumber(Model.PILL_LIMITS.heightMin))
             }
 
             PillSizeSetting {
-              title: "PILL PADDING"
+              title: strings.t("appearance.pillPadding")
               key: "pillPadding"
               maximum: Model.PILL_LIMITS.paddingMax
               shownValue: Math.round(root.pillPad)
               autoValue: root.autoPillPad
-              hint: "Same on both sides."
+              hint: strings.t("appearance.pillPaddingHint")
             }
 
             ChoiceSetting {
-              title: "PILL SHAPE"
+              title: strings.t("appearance.pillShape")
               key: "pillShape"
               options: [
-                { value: "auto", label: "Auto" },
-                { value: "oval", label: "Oval" }
+                { value: "auto", labelKey: "options.auto" },
+                { value: "oval", labelKey: "options.oval" }
               ]
             }
 
             ChoiceSetting {
-              title: "PILL COLOURS"
+              title: strings.t("appearance.pillColors")
               key: "pillColors"
               options: [
-                { value: "neutral", label: "Neutral" },
-                { value: "theme", label: "Theme" }
+                { value: "neutral", labelKey: "options.neutral" },
+                { value: "theme", labelKey: "options.theme" }
               ]
             }
 
             ToggleSetting {
-              label: "Pill background"
-              description: "Fill behind occupied and hovered workspaces"
+              label: strings.t("appearance.pillBackground")
+              description: strings.t("appearance.pillBackgroundHint")
               key: "pillBackground"
             }
 
             ToggleSetting {
-              label: "Pill border"
-              description: "Outline around a workspace's number and icons, so they read as one box"
+              label: strings.t("appearance.pillBorder")
+              description: strings.t("appearance.pillBorderHint")
               key: "pillBorder"
             }
           }
 
           ChoiceSetting {
-            title: "DENSITY"
+            title: strings.t("appearance.density")
             key: "density"
             options: [
-              { value: "compact", label: "Compact" },
-              { value: "normal", label: "Normal" },
-              { value: "roomy", label: "Roomy" }
+              { value: "compact", labelKey: "options.compact" },
+              { value: "normal", labelKey: "options.normal" },
+              { value: "roomy", labelKey: "options.roomy" }
             ]
           }
 
           ChoiceSetting {
-            title: "SETTINGS BUTTON"
+            title: strings.t("appearance.settingsButton")
             key: "settingsButton"
             options: [
-              { value: "hover", label: "On hover" },
-              { value: "always", label: "Always" },
-              { value: "never", label: "Right-click only" }
+              { value: "hover", labelKey: "options.onHover" },
+              { value: "always", labelKey: "options.always" },
+              { value: "never", labelKey: "options.rightClickOnly" }
             ]
           }
 
@@ -353,14 +358,14 @@ Item {
         spacing: Style.space(12)
         visible: root.section === "workspaces"
           // ---- Workspaces
-          SectionTitle { text: "WORKSPACES" }
+          SectionTitle { text: strings.t("headings.workspaces") }
 
-          SliderSetting { title: "ALWAYS SHOW WORKSPACES"; key: "persistentWorkspaces"; minimum: 0; maximum: 10 }
-          ToggleSetting { label: "Hide empty workspaces"; key: "hideEmpty" }
-          ToggleSetting { label: "Only this monitor's workspaces"; key: "perMonitor" }
+          SliderSetting { title: strings.t("workspaces.persistent"); key: "persistentWorkspaces"; minimum: 0; maximum: 10 }
+          ToggleSetting { label: strings.t("workspaces.hideEmpty"); key: "hideEmpty" }
+          ToggleSetting { label: strings.t("workspaces.perMonitor"); key: "perMonitor" }
           ToggleSetting {
-            label: "Show numbers while holding Super"
-            description: "Hold Super to peek at numbers. Needs keybindings, see README"
+            label: strings.t("workspaces.superNumbers")
+            description: strings.t("workspaces.superNumbersHint")
             key: "holdSuperNumbers"
           }
 
@@ -370,46 +375,46 @@ Item {
         spacing: Style.space(12)
         visible: root.section === "previews"
           // ---- Previews
-          SectionTitle { text: "PREVIEWS" }
+          SectionTitle { text: strings.t("headings.previews") }
 
           ToggleSetting {
-            label: "Workspace previews"
-            description: "Hover another workspace to see a live miniature of it"
+            label: strings.t("previews.enabled")
+            description: strings.t("previews.enabledHint")
             key: "previews"
           }
 
           ToggleSetting {
             visible: root.cfg.previews
-            label: "Preview current workspace"
-            description: "Also show previews when hovering the current workspace or its app icons"
+            label: strings.t("previews.active")
+            description: strings.t("previews.activeHint")
             key: "previewActive"
           }
 
           ChoiceSetting {
             visible: root.cfg.previews
-            title: "PREVIEW STYLE"
+            title: strings.t("previews.style")
             key: "previewStyle"
             options: [
-              { value: "workspace", label: "Workspace" },
-              { value: "windows", label: "Windows" }
+              { value: "workspace", labelKey: "options.workspace" },
+              { value: "windows", labelKey: "sections.windows" }
             ]
           }
 
           ChoiceSetting {
             visible: root.cfg.previews
-            title: "PREVIEW SIZE"
+            title: strings.t("previews.size")
             key: "previewSize"
             options: [
-              { value: "small", label: "Small" },
-              { value: "medium", label: "Medium" },
-              { value: "large", label: "Large" }
+              { value: "small", labelKey: "options.small" },
+              { value: "medium", labelKey: "options.medium" },
+              { value: "large", labelKey: "options.large" }
             ]
           }
 
           ToggleSetting {
             visible: root.cfg.previews
-            label: "Live video"
-            description: "Off shows a still frame and saves power"
+            label: strings.t("previews.live")
+            description: strings.t("previews.liveHint")
             key: "previewLive"
           }
 
@@ -419,51 +424,51 @@ Item {
         spacing: Style.space(12)
         visible: root.section === "behavior"
           // ---- Behavior
-          SectionTitle { text: "BEHAVIOR" }
+          SectionTitle { text: strings.t("headings.behaviour") }
 
           ChoiceSetting {
-            title: "CLICKING THE ACTIVE WORKSPACE"
+            title: strings.t("behaviour.activeClick")
             key: "activeClick"
             options: [
-              { value: "none", label: "Does nothing" },
-              { value: "previous", label: "Goes back" }
+              { value: "none", labelKey: "options.doNothing" },
+              { value: "previous", labelKey: "options.goBack" }
             ]
           }
 
           ChoiceSetting {
-            title: "CLICKING THE FOCUSED APP ICON"
+            title: strings.t("behaviour.activeIconClick")
             key: "activeIconClick"
             options: [
-              { value: "cycle", label: "Cycles windows" },
-              { value: "previous", label: "Previous window" }
+              { value: "cycle", labelKey: "options.cycleWindows" },
+              { value: "previous", labelKey: "options.previousWindow" }
             ]
           }
-          ToggleSetting { label: "Scroll to switch workspaces"; key: "scrollSwitch" }
-          ToggleSetting { label: "Middle-click icon closes window"; key: "middleClickClose" }
+          ToggleSetting { label: strings.t("behaviour.scrollSwitch"); key: "scrollSwitch" }
+          ToggleSetting { label: strings.t("behaviour.middleClickClose"); key: "middleClickClose" }
           ToggleSetting {
-            label: "Move pointer to clicked window"
-            description: "Off keeps it where you clicked"
+            label: strings.t("behaviour.movePointer")
+            description: strings.t("behaviour.movePointerHint")
             key: "movePointer"
           }
           ToggleSetting {
-            label: "Keep an open scratchpad"
-            description: "Clicking a window switches the workspace under it"
+            label: strings.t("behaviour.keepScratchpad")
+            description: strings.t("behaviour.keepScratchpadHint")
             key: "keepScratchpad"
           }
 
           // ---- Animation
-          SectionTitle { text: "ANIMATION" }
+          SectionTitle { text: strings.t("headings.animation") }
 
-          ToggleSetting { label: "Animations"; key: "animations" }
+          ToggleSetting { label: strings.t("behaviour.animations"); key: "animations" }
 
           ChoiceSetting {
             visible: root.cfg.animations
-            title: "SPEED"
+            title: strings.t("behaviour.animationSpeed")
             key: "animationSpeed"
             options: [
-              { value: "slow", label: "Slow" },
-              { value: "normal", label: "Normal" },
-              { value: "fast", label: "Fast" }
+              { value: "slow", labelKey: "options.slow" },
+              { value: "normal", labelKey: "options.normal" },
+              { value: "fast", labelKey: "options.fast" }
             ]
           }
 
@@ -481,7 +486,7 @@ Item {
       visible: root.confirmingReset
       width: parent.width
       wrapMode: Text.WordWrap
-      text: "Reset all Spaces settings to their defaults?"
+      text: strings.t("settings.resetPrompt")
       color: root.fg
       font.family: root.fontFamily
       font.pixelSize: Style.font.bodySmall
@@ -490,7 +495,7 @@ Item {
       width: parent.width
       spacing: Style.space(8)
       Button {
-        text: root.confirmingReset ? "Reset all settings" : "Reset to defaults…"
+        text: root.confirmingReset ? strings.t("settings.resetConfirm") : strings.t("settings.reset")
         foreground: root.fg
         fontFamily: root.fontFamily
         fontSize: Style.font.bodySmall
@@ -503,7 +508,7 @@ Item {
       }
       Button {
         visible: root.confirmingReset
-        text: "Cancel"
+        text: strings.t("settings.cancel")
         foreground: root.fg
         fontFamily: root.fontFamily
         fontSize: Style.font.bodySmall
@@ -542,7 +547,7 @@ Item {
         model: choices.parent.options
         delegate: Button {
           required property var modelData
-          text: modelData.label
+          text: strings.t(modelData.labelKey)
           selected: String(root.cfg[choices.settingKey]) === modelData.value
           bordered: true
           foreground: root.fg
@@ -565,7 +570,7 @@ Item {
     property string key: ""
     property int minimum: 0
     property int maximum: 10
-    property string suffix: ""
+    property string valueFormat: "%1"
 
     width: parent ? parent.width : 0
     spacing: Style.space(8)
@@ -582,7 +587,7 @@ Item {
       Text {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        text: Math.round(slider.liveValue) + sliderSetting.suffix
+        text: sliderSetting.valueFormat.arg(Commons.I18n.formatNumber(Math.round(slider.liveValue)))
         color: root.fg
         font.family: root.fontFamily
         font.pixelSize: Style.font.bodySmall
@@ -683,6 +688,7 @@ Item {
             id: labelText
             anchors.centerIn: parent
             text: parent.pillLabel
+            textFormat: Text.PlainText
             color: root.fg
             opacity: parent.active ? 1 : 0.5
             font.family: root.fontFamily
@@ -746,7 +752,7 @@ Item {
       Text {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        text: pillSetting.shownValue + " px"
+        text: strings.t("units.pixels").arg(Commons.I18n.formatNumber(pillSetting.shownValue))
         color: root.fg
         font.family: root.fontFamily
         font.pixelSize: Style.font.bodySmall
@@ -822,7 +828,7 @@ Item {
       Text {
         id: autoLabel
         x: Style.space(26) + Style.space(8)
-        text: "Auto"
+        text: strings.t("options.auto")
         color: root.fg
         opacity: 0.6
         font.family: root.fontFamily
