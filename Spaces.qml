@@ -92,10 +92,17 @@ Panel {
   // Not Hyprland.monitorFor(): a monitor that is switched back on can reach
   // this bar before Quickshell has seen Hyprland add it, and monitorFor()
   // then answers null for good. Looking it up in the list re-runs whenever
-  // a monitor comes or goes.
+  // a monitor comes or goes. Qt's own attached Window follows the bar's
+  // widget pool when it moves this widget into another screen's bar;
+  // QsWindow could stay empty after a screen woke, and the Sceptre bar showed
+  // every monitor's workspaces (2026-12-21). Its screen is a QScreen, so
+  // match it by name.
   readonly property var monitor: {
+    root.revision
     var w = root.QsWindow.window
-    var name = w && w.screen ? w.screen.name : ""
+    var qw = root.Window.window
+    var name = w && w.screen && w.screen.name ? w.screen.name
+             : (qw && qw.screen ? qw.screen.name : "")
     var monitors = Hyprland.monitors.values
     for (var i = 0; name && i < monitors.length; i++)
       if (monitors[i].name === name) return monitors[i]
@@ -494,14 +501,15 @@ Panel {
       var ws = values[i]
       if (ws.id <= 0) continue
       workspaceMonitors[ws.id] = ws.monitor
-      if (perMonitor && ws.monitor !== root.monitor) continue
+      // By name: monitor objects can be replaced when a screen reconnects.
+      if (perMonitor && (!ws.monitor || ws.monitor.name !== root.monitor.name)) continue
       map[ws.id] = { id: ws.id, windows: [], area: root.workspaceArea(ws.monitor) }
     }
     for (var key in root.windowPlacements) {
       var window = root.windowPlacements[key]
       var id = window.workspaceId
       var mon = workspaceMonitors[id] || window.monitor
-      if (perMonitor && mon !== root.monitor) continue
+      if (perMonitor && (!mon || mon.name !== root.monitor.name)) continue
       if (!map[id]) map[id] = { id: id, windows: [], area: root.workspaceArea(mon) }
       map[id].windows.push(window)
     }
@@ -704,6 +712,22 @@ Panel {
     onTriggered: {
       Hyprland.refreshToplevels()
       revisionBump.restart()
+    }
+  }
+
+  // Self-heal: while a per-monitor bar cannot name its monitor it would show
+  // every monitor's workspaces, so keep asking Hyprland until it can. Every
+  // fix before this one (12-09, 12-16, 12-21) answered one way the lookup
+  // failed after a screen woke; this catches the ways not yet seen.
+  Timer {
+    id: monitorRetry
+    interval: 1000
+    repeat: true
+    running: root.cfg.perMonitor && root.monitor === null
+    onTriggered: {
+      Hyprland.refreshMonitors()
+      Hyprland.refreshWorkspaces()
+      root.revision++
     }
   }
 
