@@ -1663,6 +1663,11 @@ Panel {
   QtObject {
     id: previewBar
     readonly property string position: root.bar ? root.bar.position : "top"
+    // PopupCard measures the bar's thickness to keep the preview on screen.
+    readonly property real barSize: root.bar && root.bar.barSize ? root.bar.barSize : 0
+    function barSizeFor(screenName) {
+      return root.bar && typeof root.bar.barSizeFor === "function" ? root.bar.barSizeFor(screenName) : barSize
+    }
     property var activePopout: null
     function requestPopout(owner) {}
     function releasePopout(owner) {}
