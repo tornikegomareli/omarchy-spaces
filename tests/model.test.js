@@ -835,6 +835,60 @@ test("agentAppId only recognises agents in known terminals", () => {
   }
 })
 
+test("customAgents sanitizes shell.json entries", () => {
+  assert.deepStrictEqual(M.resolveSettings({}).customAgents, [])
+  // Non-list input is dropped wholesale.
+  assert.deepStrictEqual(M.resolveSettings({ customAgents: "nope" }).customAgents, [])
+  assert.deepStrictEqual(M.resolveSettings({ customAgents: 42 }).customAgents, [])
+  const s = M.resolveSettings({ customAgents: [
+    { name: "Herdr", icon: "herdr-app", title: "^[\\w.-]+: " },
+    { name: "", icon: "x", title: "y" },            // no name
+    { name: "NoIcon", icon: "  ", title: "y" },     // blank icon
+    { name: "NoTitle", icon: "x", title: "" },      // empty regex string
+    { name: "BadRegex", icon: "x", title: "(" },    // uncompilable
+    { name: "NumTitle", icon: "x", title: 42 },     // non-string title
+    { name: "ObjIcon", icon: {}, title: "y" },      // non-string icon
+    "junk", null, 7,
+    { name: "  Spaced  ", icon: " spaced-icon ", title: "^s" }
+  ] })
+  assert.strictEqual(s.customAgents.length, 2)
+  assert.strictEqual(s.customAgents[0].name, "Herdr")
+  assert.ok(s.customAgents[0].title instanceof RegExp)
+  assert.strictEqual(s.customAgents[1].name, "Spaced")
+  assert.strictEqual(s.customAgents[1].icon, "spaced-icon")
+  // The list is capped so a huge file cannot grow the match loop.
+  const many = []
+  for (let i = 0; i < 50; i++) many.push({ name: "A" + i, icon: "x", title: "^a" + i })
+  assert.strictEqual(M.resolveSettings({ customAgents: many }).customAgents.length, 20)
+})
+
+test("agentAppId matches custom agents on terminals, built-ins first", () => {
+  const g = "com.mitchellh.ghostty"
+  const custom = M.resolveSettings({ customAgents: [
+    { name: "Herdr", icon: "herdr-app", title: "^[\\w.-]+: " },
+    { name: "Zellij", icon: "zellij", title: "^zellij\\b" }
+  ] }).customAgents
+  // Herdr's {hostname}: {workspace} title matches; so does zellij's.
+  assert.strictEqual(M.agentAppId(g, "work-laptop: ~", custom), "agent.custom.0")
+  assert.strictEqual(M.agentAppId(g, "zellij", custom), "agent.custom.1")
+  // Built-in agents keep precedence over custom rules.
+  assert.strictEqual(M.agentAppId(g, "grok", custom), "agent.grok")
+  assert.strictEqual(M.agentAppId(g, "\u2733 Fix the bar", custom), "agent.claude")
+  // Non-terminals are untouched, even on a matching title.
+  assert.strictEqual(M.agentAppId("firefox", "work-laptop: ~", custom), "firefox")
+  // Without a list the old two-argument behaviour stands.
+  assert.strictEqual(M.agentAppId(g, "work-laptop: ~"), g)
+  assert.strictEqual(M.agentAppId(g, "work-laptop: ~", null), g)
+  assert.strictEqual(M.agentAppId(g, "~/code", custom), g)
+  // Lookup resolves an id back to its entry.
+  const e = M.customAgentFor("agent.custom.1", custom)
+  assert.ok(e)
+  assert.strictEqual(e.name, "Zellij")
+  assert.strictEqual(M.customAgentFor("agent.custom.9", custom), null)
+  assert.strictEqual(M.customAgentFor("agent.claude", custom), null)
+  assert.strictEqual(M.customAgentFor(g, custom), null)
+})
+
 test("agentAppId leaves ambiguous Codex titles as terminal windows", () => {
   const appId = "com.mitchellh.ghostty"
   for (const title of [
