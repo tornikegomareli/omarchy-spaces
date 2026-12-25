@@ -48,6 +48,7 @@ var DEFAULTS = {
   agentStatus: true,          // badges for coding agents running in terminals
   chromiumFavicons: false,    // plain Chromium windows show their active tab's favicon (reads Chromium's history/favicon files)
   agentIcons: true,
+  customAgents: [],           // extra terminal title -> icon rules, set from a script (see README)
   activeIcon: "",             // replaces the focused pill's label; empty = off
   wsIcon1: "", wsIcon2: "", wsIcon3: "", wsIcon4: "", wsIcon5: "",
   wsIcon6: "", wsIcon7: "", wsIcon8: "", wsIcon9: "", wsIcon10: ""  // per-workspace labels; empty = number
@@ -130,6 +131,7 @@ function resolveSettings(raw) {
     agentStatus: bool(s.agentStatus, d.agentStatus),
     chromiumFavicons: bool(s.chromiumFavicons, d.chromiumFavicons),
     agentIcons: bool(s.agentIcons, d.agentIcons),
+    customAgents: customAgentsList(s.customAgents),
     activeIcon: clipIconString(s.activeIcon, d.activeIcon),
     wsIcon1: clipIconString(s.wsIcon1, d.wsIcon1),
     wsIcon2: clipIconString(s.wsIcon2, d.wsIcon2),
@@ -334,11 +336,48 @@ function agentFor(appId) {
   return null
 }
 
-function agentAppId(appId, title) {
+// Custom agents extend the built-ins with rules from shell.json:
+// [{ name, icon, title }], set from a script (see the README). Each entry
+// needs a name for the tooltip, an icon (an icon-theme name, an absolute
+// path or a file:// URL) and a title regex; entries that fail validation
+// are dropped rather than breaking the bar. The list is capped so a bad
+// file cannot grow the per-window match loop without bound.
+var MAX_CUSTOM_AGENTS = 20
+
+function customAgentsList(raw) {
+  if (!raw || typeof raw.length !== "number") return []
+  var out = []
+  for (var i = 0; i < raw.length && out.length < MAX_CUSTOM_AGENTS; i++) {
+    var e = raw[i]
+    if (!e || typeof e !== "object") continue
+    var name = typeof e.name === "string" ? e.name.trim().slice(0, 60) : ""
+    var icon = typeof e.icon === "string" ? e.icon.trim() : ""
+    var title = typeof e.title === "string" ? e.title : ""
+    if (name === "" || icon === "" || title === "") continue
+    var re
+    try { re = new RegExp(title) } catch (err) { continue }
+    out.push({ name: name, icon: icon, title: re })
+  }
+  return out
+}
+
+function agentAppId(appId, title, custom) {
   if (TERMINAL_APP_IDS.indexOf(appKey(appId)) === -1) return appId
   var t = String(title || "")
   for (var i = 0; i < AGENTS.length; i++) if (AGENTS[i].title.test(t)) return AGENTS[i].id
+  var list = custom || []
+  for (var c = 0; c < list.length; c++) if (list[c].title.test(t)) return "agent.custom." + c
   return appId
+}
+
+// Resolves an "agent.custom.N" id back to its entry from the resolved
+// customAgents list, or null for anything else.
+function customAgentFor(appId, custom) {
+  var id = String(appId || "")
+  if (id.indexOf("agent.custom.") !== 0) return null
+  var list = custom || []
+  var entry = list[Number(id.slice("agent.custom.".length))]
+  return entry || null
 }
 
 // Stable key identifying "the same app" across windows.
@@ -1031,7 +1070,7 @@ if (typeof module !== "undefined") {
     agentWindowStates: agentWindowStates, agentPinAddress: agentPinAddress,
     parsePids: parsePids, normalizeAgentState: normalizeAgentState,
     agentProcessIds: agentProcessIds, pruneDeadAgents: pruneDeadAgents,
-    agentAppId: agentAppId, agentFor: agentFor,
+    agentAppId: agentAppId, agentFor: agentFor, customAgentsList: customAgentsList, customAgentFor: customAgentFor,
     previewWidth: previewWidth, previewDimensions: previewDimensions, monitorArea: monitorArea, previewLayout: previewLayout, windowCards: windowCards, durationFor: durationFor,
     workspaceIds: workspaceIds, workspaceLabel: workspaceLabel, workspaceIcon: workspaceIcon, appKey: appKey,
     parseWorkspaceBlocks: parseWorkspaceBlocks, workspaceBlocksText: workspaceBlocksText, monitorWorkspaceBlock: monitorWorkspaceBlock,

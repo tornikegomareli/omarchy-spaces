@@ -222,6 +222,22 @@ Settings can also be set from a script:
 omarchy bar set tornikegomareli.spaces showApps all
 ```
 
+### Custom agent icons
+
+Terminals running Claude Code, Codex or Grok get their logos through **Agent icons**. Other tools can join through the `customAgents` key, which is set from a script:
+
+```sh
+omarchy bar set tornikegomareli.spaces customAgents '[{"name": "Herdr", "icon": "herdr-app", "title": "^herdr"}]' --json
+```
+
+Each entry takes three fields:
+
+- `title`: a regular expression tested against the window title. Only known terminal apps (Alacritty, Ghostty, Kitty, and the rest of the list) are considered, and the built-in agent rules win over custom ones.
+- `icon`: an icon-theme name like `herdr-app`, an absolute path, or a `file://` URL — resolved the same way as desktop-entry icons.
+- `name`: shown in the icon's tooltip.
+
+The first matching rule wins, up to 20 rules are kept, and entries with missing fields or an uncompilable regex are ignored. The rules follow the same **Agent icons** switch as the built-ins. There is no settings-panel control for this key yet; note that **Reset to defaults** clears it along with everything else.
+
 ### Pill border
 
 Off by default. Turn on Appearance → Pill border to draw an outline around a workspace's number and icons, so they read as one box. It follows the icons: only pills that currently show icons get it, so with the default Show icons on setting (active or hovered) that is the active workspace, and with `all` it is every occupied workspace.

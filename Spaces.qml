@@ -435,7 +435,7 @@ Panel {
   }
 
   readonly property var windowSnapshotInputs: [root.revision, Hyprland.toplevels.values,
-    Hyprland.activeToplevel, root.cfg.agentIcons]
+    Hyprland.activeToplevel, root.cfg.agentIcons, root.cfg.customAgents]
   onWindowSnapshotInputsChanged: Qt.callLater(root.updateWindowSnapshots)
 
   function updateWindowSnapshots() {
@@ -451,7 +451,7 @@ Panel {
       var ws = tl.workspace
       windows.push({
         address: String(tl.address),
-        appId: root.cfg.agentIcons ? Model.agentAppId(root.appIdOf(tl), tl.title) : root.appIdOf(tl),
+        appId: root.cfg.agentIcons ? Model.agentAppId(root.appIdOf(tl), tl.title, root.cfg.customAgents) : root.appIdOf(tl),
         title: String(tl.title || ""),
         focused: activeToplevel ? tl === activeToplevel : !!(tl.wayland && tl.wayland.activated),
         at: ipc.at && ipc.at.length === 2 ? [ipc.at[0], ipc.at[1]] : null,
@@ -762,6 +762,10 @@ Panel {
     root.iconRevision
     var agent = Model.agentFor(appId)
     if (agent) return { source: Qt.resolvedUrl("assets/" + agent.icon + (agent.light && root.lightBar ? "-light" : "") + ".svg"), name: agent.name }
+    // Custom agents resolve live from the settings (they are not cached), so
+    // editing customAgents re-runs the bindings that call this.
+    var custom = Model.customAgentFor(appId, root.cfg.customAgents)
+    if (custom) return { source: root.iconUrl(custom.icon), name: custom.name }
     var key = Model.appKey(appId)
     var label = String(title || "")
     // A plain Chromium window shows its active tab's favicon when chromiumFavicons is enabled.
